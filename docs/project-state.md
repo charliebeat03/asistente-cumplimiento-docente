@@ -1,18 +1,15 @@
 # Estado actual del proyecto DocenTrack
 
-> Documento de continuidad. Actualizar al finalizar cada sesión de trabajo. Distinguir siempre trabajo realizado de trabajo planificado.
+> Documento de continuidad. Distinguir trabajo realizado de trabajo planificado.
 
 ## Última actualización
 2026-12-12
 
-## Identidad y objetivo
+## Identidad
 - Aplicación: DocenTrack.
 - Repositorio: https://github.com/charliebeat03/asistente-cumplimiento-docente
-- Rama principal: `main`.
-- Objetivo: aplicación Android offline-first para planificar afectaciones docentes y confirmar su ejecución dentro de tres horas desde el inicio, con GPS y fotografía opcional.
-
-## Equipo y asignaciones
-Consultar `docs/teamwork/asignaciones.md`. Carlos lidera e integra; Iván trabaja persistencia; Jorge UI/calendario; Nelson catálogos guiados.
+- Rama principal: main.
+- Objetivo: aplicación Android offline-first para planificar afectaciones y confirmar ejecución dentro de tres horas, con GPS y foto opcional.
 
 ## Decisiones vigentes
 - Flutter + Dart, Android.
@@ -22,51 +19,36 @@ Consultar `docs/teamwork/asignaciones.md`. Carlos lidera e integra; Iván trabaj
 - GPS al confirmar; foto opcional.
 - Turnos configurables.
 - Sin backend obligatorio.
-- Si vence el plazo sin confirmación: SIN_CONFIRMAR_EN_PLAZO, no NO_EJECUTADA.
+- El vencimiento sin confirmación produce awaitingOnTimeConfirmation / «Sin confirmar en plazo», nunca «No ejecutada».
 
-## Hecho y verificado
-- Repositorio público verificado y rama main identificada.
-- Iteración 1: README, requisitos, arquitectura, modelo de datos, organización, plan de iteraciones, decisiones y changelog publicados.
-- Iteración 2 documental: sistema de agentes, skills, asignaciones, guía de contribución, prompt de equipo y sistema de continuidad añadidos.
-- La estructura de código Flutter todavía no está implementada.
-- No hay APK ni pruebas de ejecución Android verificadas.
+## Hecho en GitHub
+- Documentación funcional, técnica y académica.
+- Sistema multiagente, siete skills, prompt general y asignaciones.
+- Rama feat/carlos-foundation creada desde el último main verificado.
+- Base Flutter inicial: pubspec, análisis, .gitignore, main, tema y app root.
+- Regla de dominio de tres horas y pruebas unitarias iniciales.
+- Propuesta de contratos de persistencia para revisión de Iván.
+- Guía de estructura y arranque independiente para los módulos.
 
-## Completado en la sesión actual
-- Sistema multiagente publicado en main: AGENTS.md y guía de coordinación.
-- Siete skills especializadas publicadas en .agents/skills/.
-- Matriz de asignaciones y límites de carpetas publicada.
-- Prompt general para los cuatro integrantes publicado.
-- README, organización, plan, decisiones y changelog enlazados con el flujo multiagente.
-- Árbol recursivo de GitHub consultado después de los commits y confirma la presencia de los archivos.
-
-## En curso
-- Preparación de la primera implementación Flutter y contratos de datos.
+## No verificado todavía
+- Flutter/Dart no están instalados en el entorno de edición usado.
+- No se ejecutó flutter pub get, dart format, flutter analyze ni flutter test.
+- No se ha generado APK ni probado en Android.
+- La plataforma Android debe generarse con Flutter CLI en un entorno Flutter.
+- Versiones definitivas de SDK y dependencias pendientes de validar.
 
 ## Próximos pasos
-1. Carlos revisa y acepta la guía de agentes y las asignaciones.
-2. Inicializar proyecto Flutter y fijar versión de SDK/dependencias.
-3. Acordar con Iván los contratos de modelos/repositorios antes de que Jorge y Nelson dependan de ellos.
-4. Crear estructura base y navegación mínima.
-5. Implementar persistencia local y luego integrar catálogos/calendario.
-6. Incorporar servicios Android, historial, estadísticas e intercambio.
-7. Ejecutar pruebas y generar APK instalable.
+1. Revisar e integrar la base de Carlos.
+2. Iván revisa contratos y publica modelo/repositorios definitivos.
+3. Jorge y Nelson comienzan con fixtures/validaciones y conectan APIs al confirmarse.
+4. Generar plataforma Android mediante Flutter CLI y fijar versiones reales.
+5. Integrar navegación y dependencias.
+6. Implementar servicios Android, historial y estadísticas.
+7. Ejecutar análisis, pruebas, build e instalación en dispositivo.
 
-## Riesgos y decisiones pendientes
+## Riesgos
 - Confirmar versiones Flutter/Dart y dependencias.
-- Confirmar versión mínima Android mediante compatibilidad real.
-- Definir contrato definitivo de repositorios y estados.
-- Definir comportamiento UX si el GPS no está disponible o el permiso se deniega.
-- Definir estrategia de transferencia offline entre profesores.
-- No se han confirmado los nombres completos de Iván David, Jorge Alejandro y Nelson Guillermo.
-
-## Protocolo para retomar en un chat nuevo
-1. Abrir el repositorio y leer `AGENTS.md`.
-2. Leer este documento y la bitácora.
-3. Consultar los últimos commits y el estado real de las ramas.
-4. Identificar integrante y skill asignada.
-5. Continuar desde el primer pendiente no completado, sin repetir tareas ya verificadas.
-6. Antes de terminar, actualizar este documento y la bitácora.
-
-## Registro de verificación
-- Documentos iniciales comprobados mediante lectura desde GitHub.
-- Los archivos de agentes se publican en la iteración actual; comprobarlos después de cada actualización.
+- Confirmar versión mínima Android mediante pruebas.
+- Iván debe validar contratos definitivos.
+- Definir UX cuando GPS no esté disponible o se deniegue permiso.
+- Definir transferencia offline entre profesores.
