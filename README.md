@@ -60,3 +60,14 @@ docs/
 
 ## Desarrollo y pruebas
 Se prevé fijar versiones de Flutter/Dart y dependencias al comenzar la implementación. GitHub Actions podrá ejecutar formato, análisis, pruebas y compilación APK. La APK deberá probarse en un dispositivo Android real o emulador. Android 8.0 es solo un objetivo mínimo preliminar hasta validar dependencias y dispositivos.
+
+
+## Trabajo colaborativo con agentes de IA
+- [Instrucciones obligatorias para agentes](AGENTS.md)
+- [Guía principal de agentes](docs/teamwork/guia-agentes.md)
+- [Asignaciones por integrante](docs/teamwork/asignaciones.md)
+- [Prompt general para el equipo](docs/teamwork/PROMPT_GENERAL.md)
+- [Estado actual y continuidad](docs/project-state.md)
+- [Bitácora cronológica](docs/continuity/bitacora.md)
+
+Skills especializadas disponibles en `.agents/skills/`: arquitectura e integración, persistencia, UI/calendario, catálogos, servicios Android/evidencias, calidad/pruebas y continuidad.
