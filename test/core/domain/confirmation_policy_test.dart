@@ -39,8 +39,19 @@ void main() {
       );
     });
 
-    test('does not expire before the deadline', () {
+    test('shows a started activity as in progress before the deadline', () {
       final now = start.add(const Duration(hours: 2, minutes: 59));
+      expect(
+        ConfirmationPolicy.statusWhenUnconfirmed(
+          plannedStart: start,
+          now: now,
+        ),
+        ActivityStatus.inProgress,
+      );
+    });
+
+    test('shows a future activity as scheduled', () {
+      final now = start.subtract(const Duration(minutes: 1));
       expect(
         ConfirmationPolicy.statusWhenUnconfirmed(
           plannedStart: start,
