@@ -4,7 +4,7 @@
 Aplicación móvil Android con Flutter y Dart para planificar, organizar y confirmar afectaciones docentes, conservar evidencias y consultar el cumplimiento.
 
 ## Estado
-Base inicial Flutter y arquitectura integrada en main. Los módulos de persistencia, dashboard/calendario y catálogos ya pueden comenzar en paralelo siguiendo los contratos y límites de propiedad. No se declara todavía APK ni pruebas Flutter ejecutadas.
+Base inicial Flutter y arquitectura integradas en main. Los módulos de persistencia, dashboard/calendario y catálogos ya pueden comenzar en paralelo siguiendo los contratos y límites de propiedad. No se declara todavía APK ni pruebas Flutter ejecutadas.
 
 ## Decisiones técnicas
 - Android, Flutter y Dart.
@@ -38,7 +38,7 @@ Base inicial Flutter y arquitectura integrada en main. Los módulos de persisten
 ## Regla crítica
 Si pasan tres horas sin confirmación, el estado será **Sin confirmar en plazo**, nunca **No ejecutada** automáticamente. El profesor podrá declarar después si se realizó, conservando que el registro fue tardío.
 
-## Estructura
+## Estructura y responsables
 - lib/app: raíz, tema y navegación, responsabilidad de Carlos.
 - lib/core/domain: reglas de negocio compartidas, responsabilidad de Carlos.
 - lib/core/database y lib/data: persistencia, responsabilidad de Iván.
@@ -46,5 +46,8 @@ Si pasan tres horas sin confirmación, el estado será **Sin confirmar en plazo*
 - lib/features/catalogs: Nelson.
 - Servicios Android, evidencias, historial y estadísticas: coordinación inicial de Carlos.
 
-## Validación
+## Integración continua
+GitHub Actions ejecuta en cada push a main y en PR: dependencias, formato, análisis estático y pruebas Flutter. La compilación APK y la prueba en dispositivo se incorporarán cuando se genere la plataforma Android.
+
+## Validación actual
 El entorno de edición no dispone de Flutter ni Dart. No se han ejecutado pub get, format, analyze, tests, build ni instalación Android. La plataforma Android debe generarse con Flutter CLI y validarse en un entorno con SDK. Android 8.0 sigue siendo un objetivo preliminar.
