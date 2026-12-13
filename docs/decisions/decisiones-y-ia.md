@@ -29,3 +29,13 @@ Cada iteración añadirá fecha, objetivo, tareas, archivos, decisiones, pruebas
 
 ## Estado
 Esta es una línea base de planificación. Los paquetes y versiones exactas, mínimo Android, diseño final y esquema físico se confirmarán durante implementación y pruebas.
+
+
+## DEC-012 | Sistema multiagente y skills del repositorio
+Se adopta una guía de agentes en `AGENTS.md`, una guía de coordinación y siete skills especializadas bajo `.agents/skills/`. La asignación por integrante y el prompt de incorporación se mantienen en `docs/teamwork/`. Justificación: reducir conflictos de archivos, evitar duplicación de modelos y contratos, y facilitar continuidad entre conversaciones.
+
+## DEC-013 | Continuidad persistida en GitHub
+El estado actual se mantiene en `docs/project-state.md` y el historial detallado en `docs/continuity/bitacora.md`. Cada sesión debe registrar cambios, archivos, pruebas reales, problemas y próximos pasos. Justificación: no depender de la memoria de un chat.
+
+## DEC-014 | Integración protegida
+Los colaboradores trabajan en ramas individuales y no modifican `main` directamente. El líder revisa e integra cambios. Si un agente no dispone de acceso de escritura, debe entregar un patch o archivos completos sin afirmar que creó un PR.
