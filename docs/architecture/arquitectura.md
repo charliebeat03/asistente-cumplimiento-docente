@@ -27,7 +27,8 @@ Las versiones exactas se fijarán al iniciar el desarrollo y se registrarán en 
 ## Módulos previstos
 - dashboard: resumen y accesos.
 - schedule: calendario.
-- activities: alta, edición y administración.
+- catalogs: asignaturas, grupos, tipos de actividad y turnos configurables.
+- activities: alta, edición y administración de afectaciones.
 - evidence: confirmación, GPS y fotografía.
 - history: trazabilidad.
 - statistics: indicadores.
