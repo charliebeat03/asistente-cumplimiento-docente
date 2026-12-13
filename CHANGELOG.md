@@ -18,4 +18,6 @@
 - Publicada propuesta de contratos de datos para revisión de Iván.
 - Documentada estructura modular y guía de inicio para cada compañero.
 - PR #1 integrado en main.
+- Añadido workflow de GitHub Actions para formato, análisis y pruebas.
+- Creadas ramas iniciales para Iván, Jorge y Nelson.
 - No se han ejecutado pruebas Flutter ni generado APK; el entorno no dispone del SDK.
