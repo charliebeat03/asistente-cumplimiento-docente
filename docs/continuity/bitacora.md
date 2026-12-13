@@ -32,3 +32,15 @@ Este registro es cronológico. Añadir una entrada por sesión o iteración. No 
 **Resultado:** el sistema de colaboración y continuidad está publicado en main. No se ha inicializado aún el código Flutter.
 
 **Próximo trabajo técnico:** inicialización Flutter, fijación del SDK y contratos de persistencia.
+
+
+## 2026-12-12 | Sesión 2.1 | Ajustes de coherencia y verificación
+**Realizado:**
+- Alineada la tabla de organización anterior con las asignaciones nominales oficiales.
+- Incorporado el módulo catalogs a la arquitectura funcional.
+- Actualizados README, decisiones, plan y changelog para enlazar el sistema multiagente.
+- Actualizado el estado del proyecto tras verificar la publicación.
+
+**Verificación:** se consultó el árbol recursivo de main y se leyeron desde GitHub AGENTS.md, PROMPT_GENERAL.md, asignaciones, project-state y bitácora. Los archivos del sistema están presentes.
+
+**Pendiente:** inicializar el proyecto Flutter; definir y validar contratos de datos; comenzar los módulos en el orden de dependencias.
