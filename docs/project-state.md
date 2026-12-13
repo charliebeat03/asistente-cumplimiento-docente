@@ -24,19 +24,22 @@
 - Propuesta de contratos de persistencia para revisión de Iván.
 - Estructura modular y guía de inicio independiente para Iván, Jorge y Nelson.
 - PR #1 integrado mediante squash. Commit: 07d1ad35eb5d9848f5b0218853f4214d9be428ba.
+- Workflow GitHub Actions agregado: formato, análisis y pruebas.
+- Ramas de trabajo creadas desde main: feat/ivan-persistence, feat/jorge-ui-calendar y feat/nelson-catalogs.
 
 ## No verificado todavía
 - Flutter/Dart no están instalados en el entorno de edición usado.
-- No se ejecutó flutter pub get, dart format, flutter analyze ni flutter test.
+- No se ejecutó flutter pub get, dart format, flutter analyze ni flutter test localmente.
 - No se ha generado APK ni probado en Android.
 - La plataforma Android debe generarse con Flutter CLI en un entorno Flutter.
+- El workflow CI todavía no tiene una ejecución verificada.
 - Versiones definitivas de SDK y dependencias pendientes de validar.
 
 ## Inicio de trabajo autorizado
 - Iván: revisar contratos y comenzar persistencia en lib/core/database y lib/data.
 - Jorge: dashboard/calendario en lib/features/dashboard y lib/features/schedule; fixtures iniciales permitidos.
 - Nelson: formularios y validaciones de catálogos en lib/features/catalogs; fixtures iniciales permitidos.
-- Todos trabajan en sus ramas, no en main, y evitan archivos compartidos.
+- Cada uno dispone de una rama de trabajo desde main. No modificar archivos compartidos ni trabajar directamente en main.
 
 ## Próximos pasos de Carlos
 1. Revisar respuesta de Iván y aprobar contratos definitivos.
