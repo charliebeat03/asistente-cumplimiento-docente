@@ -28,12 +28,17 @@ abstract final class ConfirmationPolicy {
           ? ActivityStatus.completedOnTime
           : ActivityStatus.completedLate;
 
-  /// El vencimiento sin evidencia nunca significa que no se ejecutó.
+  /// Antes del inicio queda programada; desde el inicio hasta el límite,
+  /// en curso; después del límite sin evidencia, sin confirmar en plazo.
+  /// Nunca convierte automáticamente el vencimiento en no ejecutada.
   static ActivityStatus statusWhenUnconfirmed({
     required DateTime plannedStart,
     required DateTime now,
-  }) =>
-      deadlineHasExpired(plannedStart: plannedStart, now: now)
-          ? ActivityStatus.awaitingOnTimeConfirmation
-          : ActivityStatus.scheduled;
+  }) {
+    if (now.isBefore(plannedStart)) return ActivityStatus.scheduled;
+    if (deadlineHasExpired(plannedStart: plannedStart, now: now)) {
+      return ActivityStatus.awaitingOnTimeConfirmation;
+    }
+    return ActivityStatus.inProgress;
+  }
 }
