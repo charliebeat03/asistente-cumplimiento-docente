@@ -17,4 +17,5 @@
 - Añadidas pruebas unitarias iniciales para la regla temporal.
 - Publicada propuesta de contratos de datos para revisión de Iván.
 - Documentada estructura modular y guía de inicio para cada compañero.
+- PR #1 integrado en main.
 - No se han ejecutado pruebas Flutter ni generado APK; el entorno no dispone del SDK.
