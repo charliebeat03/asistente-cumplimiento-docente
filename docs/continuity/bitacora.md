@@ -24,8 +24,10 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Propuesta de contratos de entidades/repositorios para revisión de Iván.
 - Estructura de código y guía de inicio independiente para los compañeros.
 - PR #1 integrado a main mediante squash. Commit 07d1ad35eb5d9848f5b0218853f4214d9be428ba.
+- Workflow CI agregado para formato, análisis y pruebas.
+- Creadas ramas iniciales para Iván, Jorge y Nelson desde main actualizado.
 
-**Pruebas:** no ejecutadas. El entorno no dispone de Flutter ni Dart. No se afirma compilación ni APK.
+**Pruebas:** no ejecutadas localmente. El entorno no dispone de Flutter ni Dart. El workflow CI aún no tiene resultado verificado. No se afirma compilación ni APK.
 
 **Siguiente paso:**
 - Iván: revisar contratos e implementar persistencia en su rama.
