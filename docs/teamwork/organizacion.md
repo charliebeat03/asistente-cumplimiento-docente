@@ -29,3 +29,7 @@ Cada integrante debe explicar problema, requisitos, flujo de confirmación, regl
 
 ## Uso responsable de IA
 La IA apoya análisis, propuestas, borradores de código, documentación y pruebas. El equipo revisa, comprende, ejecuta y valida sus resultados. Nadie debe presentar un componente que no pueda explicar.
+
+
+## Sistema de agentes especializados
+La colaboración con IA se rige por `AGENTS.md` y la [guía principal](guia-agentes.md). Las [asignaciones oficiales](asignaciones.md) delimitan la propiedad de carpetas y responsabilidades: Iván David (persistencia avanzada), Jorge Alejandro (UI/calendario intermedio), Nelson Guillermo (catálogos guiados) y Carlos (liderazgo e integración). El [prompt general](PROMPT_GENERAL.md) permite que cada integrante se identifique por nombre y cargue automáticamente su rol y skills.
