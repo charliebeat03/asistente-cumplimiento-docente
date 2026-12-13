@@ -4,12 +4,12 @@
 El proyecto tendrá cuatro integrantes. Los nombres se incorporarán cuando el equipo los confirme.
 
 ## Distribución inicial
-| Integrante | Responsabilidad | Entregables |
-|---|---|---|
-| 1 | Coordinación, arquitectura, integración, Android y GitHub | Estructura, integración, revisiones y documentación |
-| 2 | Interfaz, navegación, panel principal y calendario | Pantallas, widgets y experiencia de usuario |
-| 3 | Base de datos, persistencia, catálogos y afectaciones | Tablas, repositorios, formularios y validaciones |
-| 4 | Notificaciones, GPS, cámara, historial y estadísticas | Servicios del dispositivo, evidencias e informes |
+| Integrante | Nivel | Responsabilidad | Entregables |
+|---|---|---|---|
+| Carlos Alejandro Arcia Miranda | Líder / avanzado | Arquitectura, reglas transversales, navegación raíz, servicios e integración | Contratos, integración, revisión y documentación global |
+| Iván David | Avanzado | Persistencia SQLite/Drift, modelo de datos, migraciones y repositorios | Esquema, repositorios, contratos y pruebas de datos |
+| Jorge Alejandro | Intermedio | Interfaz, dashboard y calendario | Pantallas, widgets, navegación del módulo y pruebas UI |
+| Nelson Guillermo | Inicial / guiado | Catálogos y formularios | Pantallas de asignaturas, grupos, tipos de actividad y turnos, consumiendo repositorios existentes |
 
 Es una distribución inicial. Todos deben comprender el flujo completo, el modelo de datos y la arquitectura para la defensa individual.
 
