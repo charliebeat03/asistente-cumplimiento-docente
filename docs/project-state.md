@@ -5,30 +5,25 @@
 ## Última actualización
 2026-12-12
 
-## Identidad
+## Identidad y decisiones
 - Aplicación: DocenTrack.
 - Repositorio: https://github.com/charliebeat03/asistente-cumplimiento-docente
 - Rama principal: main.
-- Objetivo: aplicación Android offline-first para planificar afectaciones y confirmar ejecución dentro de tres horas, con GPS y foto opcional.
-
-## Decisiones vigentes
-- Flutter + Dart, Android.
-- SQLite local y Drift como capa de acceso seleccionada/propuesta.
-- Funciones esenciales sin Internet.
-- Notificaciones locales.
-- GPS al confirmar; foto opcional.
-- Turnos configurables.
-- Sin backend obligatorio.
+- Flutter + Dart, Android, offline-first.
+- SQLite local; Drift pendiente de validación e implementación.
+- Notificaciones locales; GPS al confirmar; foto opcional.
+- Turnos configurables y sin backend obligatorio.
 - El vencimiento sin confirmación produce awaitingOnTimeConfirmation / «Sin confirmar en plazo», nunca «No ejecutada».
 
-## Hecho en GitHub
+## Hecho e integrado en main
 - Documentación funcional, técnica y académica.
 - Sistema multiagente, siete skills, prompt general y asignaciones.
-- Rama feat/carlos-foundation creada desde el último main verificado.
-- Base Flutter inicial: pubspec, análisis, .gitignore, main, tema y app root.
-- Regla de dominio de tres horas y pruebas unitarias iniciales.
+- Base Flutter inicial: pubspec, análisis estático, .gitignore, main, tema y app root.
+- Estados y política central del plazo de tres horas.
+- Pruebas unitarias iniciales escritas para límite, tardanza y vencimiento.
 - Propuesta de contratos de persistencia para revisión de Iván.
-- Guía de estructura y arranque independiente para los módulos.
+- Estructura modular y guía de inicio independiente para Iván, Jorge y Nelson.
+- PR #1 integrado mediante squash. Commit: 07d1ad35eb5d9848f5b0218853f4214d9be428ba.
 
 ## No verificado todavía
 - Flutter/Dart no están instalados en el entorno de edición usado.
@@ -37,16 +32,20 @@
 - La plataforma Android debe generarse con Flutter CLI en un entorno Flutter.
 - Versiones definitivas de SDK y dependencias pendientes de validar.
 
-## Próximos pasos
-1. Revisar e integrar la base de Carlos.
-2. Iván revisa contratos y publica modelo/repositorios definitivos.
-3. Jorge y Nelson comienzan con fixtures/validaciones y conectan APIs al confirmarse.
-4. Generar plataforma Android mediante Flutter CLI y fijar versiones reales.
-5. Integrar navegación y dependencias.
-6. Implementar servicios Android, historial y estadísticas.
-7. Ejecutar análisis, pruebas, build e instalación en dispositivo.
+## Inicio de trabajo autorizado
+- Iván: revisar contratos y comenzar persistencia en lib/core/database y lib/data.
+- Jorge: dashboard/calendario en lib/features/dashboard y lib/features/schedule; fixtures iniciales permitidos.
+- Nelson: formularios y validaciones de catálogos en lib/features/catalogs; fixtures iniciales permitidos.
+- Todos trabajan en sus ramas, no en main, y evitan archivos compartidos.
 
-## Riesgos
+## Próximos pasos de Carlos
+1. Revisar respuesta de Iván y aprobar contratos definitivos.
+2. Generar la plataforma Android con Flutter CLI cuando haya entorno SDK.
+3. Implementar navegación y composición de dependencias.
+4. Coordinar notificaciones, ubicación, evidencia, historial y estadísticas.
+5. Revisar PR y ejecutar validación global cuando los módulos estén listos.
+
+## Riesgos y decisiones pendientes
 - Confirmar versiones Flutter/Dart y dependencias.
 - Confirmar versión mínima Android mediante pruebas.
 - Iván debe validar contratos definitivos.
