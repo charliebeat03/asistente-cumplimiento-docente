@@ -31,8 +31,16 @@ Consultar `docs/teamwork/asignaciones.md`. Carlos lidera e integra; Iván trabaj
 - La estructura de código Flutter todavía no está implementada.
 - No hay APK ni pruebas de ejecución Android verificadas.
 
+## Completado en la sesión actual
+- Sistema multiagente publicado en main: AGENTS.md y guía de coordinación.
+- Siete skills especializadas publicadas en .agents/skills/.
+- Matriz de asignaciones y límites de carpetas publicada.
+- Prompt general para los cuatro integrantes publicado.
+- README, organización, plan, decisiones y changelog enlazados con el flujo multiagente.
+- Árbol recursivo de GitHub consultado después de los commits y confirma la presencia de los archivos.
+
 ## En curso
-- Preparación de la colaboración paralela mediante áreas de propiedad y contratos.
+- Preparación de la primera implementación Flutter y contratos de datos.
 
 ## Próximos pasos
 1. Carlos revisa y acepta la guía de agentes y las asignaciones.
