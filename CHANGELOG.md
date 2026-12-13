@@ -11,3 +11,11 @@
 - Definido plan de diez iteraciones.
 - Añadido protocolo de uso y validación de IA.
 - Sin código de aplicación ni APK en esta iteración.
+
+## 2026-12-12 | Sistema multiagente y continuidad
+- Añadido AGENTS.md como guía obligatoria para agentes de IA.
+- Añadida guía principal de coordinación, asignaciones por integrante y prompt general.
+- Creadas siete skills especializadas bajo .agents/skills/.
+- Delimitada propiedad de carpetas para Iván David, Jorge Alejandro, Nelson Guillermo y Carlos.
+- Añadidos estado actual y bitácora para continuidad entre chats.
+- Definido flujo de ramas, PR, contratos compartidos, pruebas y documentación.
