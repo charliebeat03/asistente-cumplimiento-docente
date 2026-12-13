@@ -22,29 +22,22 @@ class DocenTrackApp extends StatelessWidget {
           ModulePlaceholder(
             icon: Icons.dashboard_outlined,
             title: 'Panel principal',
-            description:
-                'Aquí se mostrarán tus afectaciones próximas y el resumen '
-                'de cumplimiento.',
+            description: 'Resumen de afectaciones y cumplimiento docente.',
           ),
           ModulePlaceholder(
             icon: Icons.calendar_month_outlined,
             title: 'Calendario docente',
-            description:
-                'El calendario y sus filtros se incorporarán desde el '
-                'módulo de planificación.',
+            description: 'Planificación y consulta del calendario docente.',
           ),
           ModulePlaceholder(
             icon: Icons.category_outlined,
             title: 'Catálogos',
-            description:
-                'Aquí podrás administrar asignaturas, grupos, tipos de '
-                'actividad y turnos.',
+            description: 'Administración de catálogos docentes.',
           ),
           ModulePlaceholder(
             icon: Icons.history,
             title: 'Historial',
-            description:
-                'Aquí quedarán las afectaciones y sus cambios de estado.',
+            description: 'Consulta de afectaciones y cambios de estado.',
           ),
         ],
       ),
