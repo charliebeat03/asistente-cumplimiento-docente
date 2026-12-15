@@ -28,3 +28,7 @@ Los datos mostrados son demostrativos. No representan registros guardados ni est
 3. Acordar con Carlos la integración de ambas páginas en los destinos globales.
 4. Ejecutar formato, análisis, pruebas Flutter y validación visual en Android mediante CI/dispositivo.
 5. Ampliar la agenda con filtros por día/semana/mes cuando se cierre el alcance funcional.
+
+## Control de calidad
+
+La primera ejecución de CI detectó diferencias de formato en los archivos Dart del calendario y sus pruebas. Se corrigió el formato en la rama; queda pendiente que una nueva ejecución confirme formato, análisis estático, pruebas y compilación Android.
