@@ -39,7 +39,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 IconButton(tooltip: 'Mes siguiente', onPressed: () => _moveMonth(1), icon: const Icon(Icons.chevron_right)),
               ]),
               const SizedBox(height: 12),
-              const Row(children: [
+              Row(children: [
                 'L', 'M', 'X', 'J', 'V', 'S', 'D',
               ].map((day) => Expanded(child: Center(child: Text(day, style: TextStyle(fontWeight: FontWeight.bold))))).toList()),
               const SizedBox(height: 8),
