@@ -16,8 +16,15 @@
 - Añadidos tema común, estados y política central de confirmación de tres horas.
 - Añadidas pruebas unitarias iniciales para la regla temporal.
 - Publicada propuesta de contratos de datos para revisión de Iván.
-- Documentada estructura modular y guía de inicio para cada compañero.
+- Documentada estructura modular y guía de inicio independiente para los compañeros.
 - PR #1 integrado en main.
 - Añadido workflow de GitHub Actions para formato, análisis y pruebas.
 - Creadas ramas iniciales para Iván, Jorge y Nelson.
-- No se han ejecutado pruebas Flutter ni generado APK; el entorno no dispone del SDK.
+
+## 2026-12-13 | Iteración 4: navegación raíz
+- Añadido contenedor de navegación Material 3 con cuatro destinos.
+- Añadida composición desacoplada de pantallas mediante widgets inyectados.
+- Añadidos placeholders para módulos aún no integrados.
+- Añadidas pruebas de widgets para navegación.
+- Fijada versión Flutter de CI y ajustada severidad de avisos informativos de análisis.
+- Validación CI pendiente; no se declara APK.

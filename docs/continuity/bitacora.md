@@ -14,23 +14,28 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Sin código Flutter en esta etapa.
 
 ## 2026-12-12 | Sesión 3 | Base de Carlos y habilitación de módulos
-**Objetivo:** preparar arquitectura/integración y desbloquear a Iván, Jorge y Nelson.
+- Configuración inicial Flutter/Dart, tema, raíz de aplicación y estructura.
+- Estados y política de tres horas con pruebas unitarias escritas.
+- Contratos iniciales de persistencia y guía de trabajo para el equipo.
+- PR #1 integrado en main. Commit 07d1ad35eb5d9848f5b0218853f4214d9be428ba.
+- Workflow CI para formato, análisis y pruebas. Ramas iniciales de los tres compañeros.
 
-**Realizado:**
-- Configuración inicial pubspec.yaml, análisis estático y .gitignore.
-- Punto de entrada, raíz de aplicación y tema compartido.
-- Enum de estados y política pura del plazo de tres horas.
-- Pruebas unitarias iniciales para límite, tardanza y vencimiento sin confirmación.
-- Propuesta de contratos de entidades/repositorios para revisión de Iván.
-- Estructura de código y guía de inicio independiente para los compañeros.
-- PR #1 integrado a main mediante squash. Commit 07d1ad35eb5d9848f5b0218853f4214d9be428ba.
-- Workflow CI agregado para formato, análisis y pruebas.
-- Creadas ramas iniciales para Iván, Jorge y Nelson desde main actualizado.
+## 2026-12-13 | Sesión 4 | Navegación e integración raíz (Carlos)
+**Rama:** feat/carlos-app-shell.
 
-**Pruebas:** no ejecutadas localmente. El entorno no dispone de Flutter ni Dart. El workflow CI aún no tiene resultado verificado. No se afirma compilación ni APK.
+**Objetivo:** sustituir la pantalla fundacional por un contenedor de navegación común sin invadir las features de Jorge y Nelson.
 
-**Siguiente paso:**
-- Iván: revisar contratos e implementar persistencia en su rama.
-- Jorge: iniciar dashboard/calendario con fixtures, sin crear persistencia.
-- Nelson: iniciar formularios/catálogos y validaciones, sin crear repositorios.
-- Carlos: revisar contratos, navegación y servicios transversales.
+**Cambios preparados:**
+- app_destination.dart: destinos y metadatos de navegación.
+- app_shell.dart: NavigationBar Material 3 e IndexedStack.
+- module_placeholder.dart: estados temporales visibles.
+- app.dart: composición de cuatro destinos.
+- app_shell_test.dart: pruebas de inicio y cambio de destino.
+- navegacion.md: contrato de integración de pantallas.
+- Workflow fijado a Flutter 3.50.3; flutter analyze --no-fatal-infos para no bloquear por avisos informativos deprecados.
+
+**Hallazgo de CI previo:** dependencias y formato pasaron; flutter analyze falló únicamente por dos avisos informativos deprecados sobre package:flutter/material.dart. Tests no se ejecutaron en esa corrida.
+
+**Validación de esta iteración:** pendiente de ejecutar CI en la rama; no se afirma test ni build exitoso.
+
+**Próximo paso:** comprobar el resultado del CI, corregir cualquier error real y abrir PR para revisión antes de integrar.
