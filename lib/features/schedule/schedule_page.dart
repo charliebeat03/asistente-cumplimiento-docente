@@ -174,8 +174,7 @@ class _CalendarGrid extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final date = DateTime(month.year, month.month, number);
-        final active =
-            date.year == selected.year &&
+        final active = date.year == selected.year &&
             date.month == selected.month &&
             date.day == selected.day;
         return Semantics(
