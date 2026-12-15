@@ -13,7 +13,8 @@ void main() {
 
       final initialMonth = tester.widget<Text>(
         find.byWidgetPredicate(
-          (widget) => widget is Text &&
+          (widget) =>
+              widget is Text &&
               widget.text.contains(DateTime.now().year.toString()),
         ).first,
       ).data;
