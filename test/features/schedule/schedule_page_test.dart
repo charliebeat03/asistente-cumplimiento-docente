@@ -3,46 +3,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets(
-    'shows calendar and allows changing the visible month',
-    (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
+  testWidgets('shows calendar and changes the visible month', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
 
-      expect(find.text('Calendario'), findsOneWidget);
-      expect(find.text('Actividades del día'), findsOneWidget);
+    expect(find.text('Calendario'), findsOneWidget);
+    expect(find.text('Actividades del día'), findsOneWidget);
 
-      final initialMonth = tester.widget<Text>(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Text &&
-              widget.text.contains(DateTime.now().year.toString()),
-        ).first,
-      ).data;
+    final now = DateTime.now();
+    final nextMonth = DateTime(now.year, now.month + 1);
+    const monthNames = [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ];
 
-      await tester.tap(find.byTooltip('Mes siguiente'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mes siguiente'));
+    await tester.pumpAndSettle();
 
-      final nextMonth = tester.widget<Text>(
-        find.byWidgetPredicate(
-          (widget) => widget is Text &&
-              widget.text.contains(DateTime.now().year.toString()),
-        ).first,
-      ).data;
+    expect(
+      find.text('${monthNames[nextMonth.month - 1]} ${nextMonth.year}'),
+      findsOneWidget,
+    );
+  });
 
-      expect(nextMonth, isNot(initialMonth));
-    },
-  );
+  testWidgets('shows empty state when selected day has no demo activities', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
 
-  testWidgets(
-    'shows an empty state for a day without demo activities',
-    (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
+    await tester.tap(find.bySemanticsLabel('Día 2'));
+    await tester.pumpAndSettle();
 
-      final dayTwo = find.bySemanticsLabel('Día 2');
-      await tester.tap(dayTwo);
-      await tester.pumpAndSettle();
-
-      expect(find.text('No hay actividades para este día'), findsOneWidget);
-    },
-  );
+    expect(find.text('No hay actividades para este día'), findsOneWidget);
+  });
 }
