@@ -3,7 +3,7 @@
 > Documento de continuidad. Distinguir trabajo realizado de trabajo planificado.
 
 ## Última actualización
-2026-12-13
+2026-12-15
 
 ## Identidad y decisiones
 - Aplicación: DocenTrack.
@@ -18,45 +18,47 @@
 ## Hecho e integrado en main
 - Documentación funcional, técnica y académica.
 - Sistema multiagente, siete skills, prompt general y asignaciones.
-- Base Flutter inicial: pubspec, análisis estático, .gitignore, main, tema y app root.
-- Estados y política central del plazo de tres horas.
-- Pruebas unitarias iniciales escritas para límite, tardanza y vencimiento.
+- Base Flutter inicial: pubspec, análisis estático, .gitignore, main y tema.
+- Estados y política central del plazo de tres horas, con pruebas unitarias.
 - Propuesta de contratos de persistencia para revisión de Iván.
-- Workflow GitHub Actions agregado.
+- Workflow GitHub Actions para formato, análisis y pruebas.
+- Navegación raíz Material 3: Inicio, Calendario, Catálogos e Historial.
+- AppShell desacoplado mediante páginas inyectadas, IndexedStack y placeholders explícitos.
+- Pruebas de widgets de navegación.
 - PR #1 integrado mediante squash.
-- Ramas iniciales de trabajo para Iván, Jorge y Nelson.
+- PR #2 integrado mediante squash. Commit: 6672c087995ef9035ee828dd9860196ece6658fe.
+- CI de PR #2 completó correctamente formato, análisis y pruebas.
+- Ramas de Iván, Jorge y Nelson actualizadas por fast-forward al nuevo main el 2026-12-15.
 
-## Trabajo en curso en feat/carlos-app-shell
-- Navegación raíz Material 3 con Inicio, Calendario, Catálogos e Historial.
-- Composición por widgets inyectados para no acoplar la raíz a las features.
-- Placeholders explícitos hasta integrar los módulos de cada compañero.
-- Pruebas de widgets para destino inicial, navegación y destino inicial configurable.
-- Ajuste del CI: Flutter fijado a 3.50.3 y análisis con información no fatal.
+## Trabajo en curso en feat/carlos-android-ci-build
+- Extensión del workflow para generar temporalmente la plataforma Android en el runner.
+- Compilación release APK y publicación como artefacto descargable de GitHub Actions.
+- La generación Android es temporal en CI; no crea todavía la carpeta android/ en el repositorio.
+- Validación de build y artefacto pendiente de la ejecución CI de esta PR.
 
 ## Validación conocida
-- GitHub Actions pudo instalar Flutter 3.50.3, resolver dependencias y pasar formato.
-- El análisis estático falló por dos avisos informativos deprecados en los imports Material de lib/app/app.dart y lib/app/app_theme.dart. El paso de pruebas se omitió por ese fallo.
-- Se ajustó el workflow para que los avisos informativos no detengan el pipeline. El cambio está en la rama de trabajo y debe verificarse en CI.
-- No hay todavía APK ni prueba en dispositivo.
+- PR #2: GitHub Actions completó correctamente formato, análisis y flutter test.
+- No hay todavía build APK confirmado ni prueba en dispositivo.
 - No se ha ejecutado Flutter localmente en el entorno de edición.
+- La compatibilidad mínima Android API 26 continúa siendo objetivo preliminar, pendiente de confirmar con el scaffold y pruebas reales.
 
 ## Inicio de trabajo autorizado
-- Iván: revisar contratos y comenzar persistencia en lib/core/database y lib/data.
+- Iván: persistencia en lib/core/database y lib/data; validar contratos y Drift.
 - Jorge: dashboard/calendario en lib/features/dashboard y lib/features/schedule; fixtures iniciales permitidos.
-- Nelson: formularios y validaciones de catálogos en lib/features/catalogs; fixtures iniciales permitidos.
-- Cada uno dispone de rama de trabajo desde main. No modificar archivos compartidos ni trabajar directamente en main.
+- Nelson: formularios y validaciones en lib/features/catalogs; fixtures iniciales permitidos.
+- Cada uno trabaja en su rama y abre PR. No editar main directamente.
 
 ## Próximos pasos de Carlos
-1. Integrar esta navegación después de revisar CI y pruebas.
-2. Generar la plataforma Android con Flutter CLI cuando haya entorno SDK.
-3. Sustituir placeholders por las pantallas reales de los módulos integrados.
-4. Implementar composición de dependencias, notificaciones, ubicación, evidencia, historial y estadísticas.
-5. Revisar PR y ejecutar validación global.
+1. Validar el workflow de APK y descargar el artefacto si el build pasa.
+2. Decidir cómo incorporar de forma persistente la carpeta Android al repositorio.
+3. Revisar contratos y avances de Iván antes de conectar módulos.
+4. Coordinar composición de dependencias y módulos transversales.
+5. Sustituir placeholders por las pantallas reales después de integrar sus PR.
+6. Probar instalación y comportamiento en emulador o dispositivo Android.
 
 ## Riesgos y decisiones pendientes
-- La nueva versión de Flutter emite avisos de deprecación sobre imports Material; se debe decidir migración de SDK/imports sin sacrificar compatibilidad.
 - Confirmar versiones Flutter/Dart y dependencias.
 - Confirmar versión mínima Android mediante pruebas.
-- Iván debe validar contratos definitivos.
+- Iván debe validar contratos definitivos y estrategia de migraciones.
 - Definir UX cuando GPS no esté disponible o se deniegue permiso.
 - Definir transferencia offline entre profesores.
