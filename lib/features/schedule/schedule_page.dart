@@ -60,27 +60,16 @@ class _SchedulePageState extends State<SchedulePage> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
+                  const Row(
                     children: [
-                      'L',
-                      'M',
-                      'X',
-                      'J',
-                      'V',
-                      'S',
-                      'D',
-                    ].map(
-                      (day) => Expanded(
-                        child: Center(
-                          child: Text(
-                            day,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ).toList(),
+                      Expanded(child: Center(child: Text('L'))),
+                      Expanded(child: Center(child: Text('M'))),
+                      Expanded(child: Center(child: Text('X'))),
+                      Expanded(child: Center(child: Text('J'))),
+                      Expanded(child: Center(child: Text('V'))),
+                      Expanded(child: Center(child: Text('S'))),
+                      Expanded(child: Center(child: Text('D'))),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   _CalendarGrid(
@@ -186,7 +175,8 @@ class _CalendarGrid extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final date = DateTime(month.year, month.month, number);
-        final active = date.year == selected.year &&
+        final active =
+            date.year == selected.year &&
             date.month == selected.month &&
             date.day == selected.day;
         return Semantics(
