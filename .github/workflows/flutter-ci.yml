@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  quality:
+  quality-and-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,3 +30,19 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      # The Android runner is generated in the CI workspace so this repository
+      # can produce a test APK before the native scaffold is committed.
+      - name: Generate Android platform
+        run: flutter create --platforms=android --org com.docentrack --project-name docentrack --no-pub .
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: docentrack-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

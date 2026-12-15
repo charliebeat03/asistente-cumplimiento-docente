@@ -21,21 +21,25 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Workflow CI para formato, análisis y pruebas. Ramas iniciales de los tres compañeros.
 
 ## 2026-12-13 | Sesión 4 | Navegación e integración raíz (Carlos)
-**Rama:** feat/carlos-app-shell.
+- Rama: feat/carlos-app-shell.
+- Añadidos AppDestination, AppShell con NavigationBar Material 3 e IndexedStack, ModulePlaceholder y composición de cuatro destinos.
+- Añadidas pruebas de widgets y docs/architecture/navegacion.md.
+- Primera ejecución falló en formato; se corrigió app.dart.
+- CI posterior 49069639486 completó correctamente formato, análisis y pruebas.
+- PR #2 integrado mediante squash en main: 6672c087995ef9035ee828dd9860196ece6658fe.
+- No se afirma APK ni prueba en dispositivo.
 
-**Objetivo:** sustituir la pantalla fundacional por un contenedor de navegación común sin invadir las features de Jorge y Nelson.
+## 2026-12-15 | Sesión 5 | Habilitación de build Android en CI (Carlos)
+**Rama:** feat/carlos-android-ci-build.
+
+**Objetivo:** conseguir un APK verificable sin depender de Flutter instalado en el equipo local del usuario.
 
 **Cambios preparados:**
-- app_destination.dart: destinos y metadatos de navegación.
-- app_shell.dart: NavigationBar Material 3 e IndexedStack.
-- module_placeholder.dart: estados temporales visibles.
-- app.dart: composición de cuatro destinos.
-- app_shell_test.dart: pruebas de inicio y cambio de destino.
-- navegacion.md: contrato de integración de pantallas.
-- Workflow fijado a Flutter 3.50.3; flutter analyze --no-fatal-infos para no bloquear por avisos informativos deprecados.
+- Workflow genera la plataforma Android temporalmente en el runner de GitHub Actions.
+- Compila APK release.
+- Publica app-release.apk como artefacto docentrack-android-apk durante 14 días.
+- La carpeta android/ no queda incorporada al repositorio con este método.
 
-**Hallazgo de CI previo:** dependencias y formato pasaron; flutter analyze falló únicamente por dos avisos informativos deprecados sobre package:flutter/material.dart. Tests no se ejecutaron en esa corrida.
+**Validación:** pendiente de CI. No afirmar APK hasta que el job complete y el artefacto esté disponible.
 
-**Validación de esta iteración:** pendiente de ejecutar CI en la rama; no se afirma test ni build exitoso.
-
-**Próximo paso:** comprobar el resultado del CI, corregir cualquier error real y abrir PR para revisión antes de integrar.
+**Próximo paso:** comprobar CI, revisar errores de Gradle/SDK si aparecen y definir incorporación persistente de la plataforma Android.

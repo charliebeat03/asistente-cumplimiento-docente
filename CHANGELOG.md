@@ -18,7 +18,7 @@
 - Publicada propuesta de contratos de datos para revisión de Iván.
 - Documentada estructura modular y guía de inicio independiente para los compañeros.
 - PR #1 integrado en main.
-- Añadido workflow de GitHub Actions para formato, análisis y pruebas.
+- Añadido workflow GitHub Actions para formato, análisis y pruebas.
 - Creadas ramas iniciales para Iván, Jorge y Nelson.
 
 ## 2026-12-13 | Iteración 4: navegación raíz
@@ -26,5 +26,11 @@
 - Añadida composición desacoplada de pantallas mediante widgets inyectados.
 - Añadidos placeholders para módulos aún no integrados.
 - Añadidas pruebas de widgets para navegación.
-- Fijada versión Flutter de CI y ajustada severidad de avisos informativos de análisis.
-- Validación CI pendiente; no se declara APK.
+- CI PR #2 completado correctamente: formato, análisis y pruebas.
+- PR #2 integrado mediante squash en main.
+
+## 2026-12-15 | Iteración 5: build Android en CI
+- Ampliado el workflow para generar el scaffold Android temporalmente.
+- Añadida compilación release APK.
+- Añadida publicación del APK como artefacto de GitHub Actions por 14 días.
+- Validación pendiente; no se declara APK generado hasta confirmar el job.
