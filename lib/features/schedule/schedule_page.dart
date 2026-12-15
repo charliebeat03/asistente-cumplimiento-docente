@@ -218,14 +218,16 @@ class _DayActivity extends StatelessWidget {
   final String detail;
 
   @override
-  Widget build(BuildContext context) => Card(
-        elevation: 0,
-        child: ListTile(
-          leading: const Icon(Icons.event_note_outlined),
-          title: Text(title),
-          subtitle: Text('$time · $detail'),
-        ),
-      );
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      child: ListTile(
+        leading: const Icon(Icons.event_note_outlined),
+        title: Text(title),
+        subtitle: Text('$time · $detail'),
+      ),
+    );
+  }
 }
 
 class _EmptyDay extends StatelessWidget {
