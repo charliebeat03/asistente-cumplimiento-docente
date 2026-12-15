@@ -117,8 +117,7 @@ class _SchedulePageState extends State<SchedulePage> {
   void _moveMonth(int amount) {
     setState(() {
       _month = DateTime(_month.year, _month.month + amount);
-      if (_selected.year != _month.year ||
-          _selected.month != _month.month) {
+      if (_selected.year != _month.year || _selected.month != _month.month) {
         _selected = DateTime(_month.year, _month.month);
       }
     });
