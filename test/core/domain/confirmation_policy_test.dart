@@ -60,5 +60,41 @@ void main() {
         ActivityStatus.scheduled,
       );
     });
+
+    test('records a late report as not executed when teacher declares so', () {
+      final reportedAt = start.add(const Duration(hours: 5));
+      expect(
+        ConfirmationPolicy.classifyReportedOutcome(
+          plannedStart: start,
+          reportedAt: reportedAt,
+          wasExecuted: false,
+        ),
+        ActivityStatus.notExecuted,
+      );
+    });
+
+    test('classifies a late report of an executed activity as late', () {
+      final reportedAt = start.add(const Duration(hours: 5));
+      expect(
+        ConfirmationPolicy.classifyReportedOutcome(
+          plannedStart: start,
+          reportedAt: reportedAt,
+          wasExecuted: true,
+        ),
+        ActivityStatus.completedLate,
+      );
+    });
+
+    test('classifies an on-time report of an executed activity as on time', () {
+      final reportedAt = start.add(const Duration(hours: 2));
+      expect(
+        ConfirmationPolicy.classifyReportedOutcome(
+          plannedStart: start,
+          reportedAt: reportedAt,
+          wasExecuted: true,
+        ),
+        ActivityStatus.completedOnTime,
+      );
+    });
   });
 }

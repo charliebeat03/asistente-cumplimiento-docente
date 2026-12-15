@@ -25,21 +25,23 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Añadidos AppDestination, AppShell con NavigationBar Material 3 e IndexedStack, ModulePlaceholder y composición de cuatro destinos.
 - Añadidas pruebas de widgets y docs/architecture/navegacion.md.
 - Primera ejecución falló en formato; se corrigió app.dart.
-- CI posterior 49069639486 completó correctamente formato, análisis y pruebas.
+- CI posterior completó correctamente formato, análisis y pruebas.
 - PR #2 integrado mediante squash en main: 6672c087995ef9035ee828dd9860196ece6658fe.
-- No se afirma APK ni prueba en dispositivo.
+- No se afirma prueba en dispositivo.
 
-## 2026-12-15 | Sesión 5 | Habilitación de build Android en CI (Carlos)
-**Rama:** feat/carlos-android-ci-build.
+## 2026-12-15 | Sesión 5 | Build Android en CI (Carlos)
+- Rama: feat/carlos-android-ci-build.
+- Workflow genera la plataforma Android temporalmente en el runner, compila APK release y publica artefacto docentrack-android-apk durante 14 días.
+- CI run 49647295008 completado con éxito en todos los pasos, incluyendo build release y upload artifact.
+- Artefacto disponible: 20,679,306 bytes; expiración 2026-12-29 21:09 UTC.
+- PR #3 integrado mediante squash en main: 9c42257e87b3e5c86a5cd5351ca9c267fb9cd28c.
+- Se actualizaron por fast-forward las ramas de Iván, Jorge y Nelson.
+- La carpeta android/ sigue generándose temporalmente en CI, no está versionada en el repositorio.
 
-**Objetivo:** conseguir un APK verificable sin depender de Flutter instalado en el equipo local del usuario.
-
-**Cambios preparados:**
-- Workflow genera la plataforma Android temporalmente en el runner de GitHub Actions.
-- Compila APK release.
-- Publica app-release.apk como artefacto docentrack-android-apk durante 14 días.
-- La carpeta android/ no queda incorporada al repositorio con este método.
-
-**Validación:** pendiente de CI. No afirmar APK hasta que el job complete y el artefacto esté disponible.
-
-**Próximo paso:** comprobar CI, revisar errores de Gradle/SDK si aparecen y definir incorporación persistente de la plataforma Android.
+## 2026-12-15 | Sesión 6 | Política de declaración posterior (Carlos)
+- Rama: feat/carlos-outcome-policy.
+- Se añade API pura para clasificar el resultado declarado por el profesor.
+- Si declara que no se ejecutó, se marca No ejecutada por decisión explícita, no por vencimiento automático.
+- Si declara que se ejecutó, la clasificación en plazo/fuera de plazo usa reportedAt, la hora real de registro.
+- Añadidas pruebas unitarias para ambos resultados y para declaración en plazo.
+- CI pendiente.

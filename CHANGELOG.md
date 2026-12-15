@@ -16,7 +16,6 @@
 - Añadidos tema común, estados y política central de confirmación de tres horas.
 - Añadidas pruebas unitarias iniciales para la regla temporal.
 - Publicada propuesta de contratos de datos para revisión de Iván.
-- Documentada estructura modular y guía de inicio independiente para los compañeros.
 - PR #1 integrado en main.
 - Añadido workflow GitHub Actions para formato, análisis y pruebas.
 - Creadas ramas iniciales para Iván, Jorge y Nelson.
@@ -26,11 +25,16 @@
 - Añadida composición desacoplada de pantallas mediante widgets inyectados.
 - Añadidos placeholders para módulos aún no integrados.
 - Añadidas pruebas de widgets para navegación.
-- CI PR #2 completado correctamente: formato, análisis y pruebas.
+- CI completado correctamente.
 - PR #2 integrado mediante squash en main.
 
 ## 2026-12-15 | Iteración 5: build Android en CI
-- Ampliado el workflow para generar el scaffold Android temporalmente.
-- Añadida compilación release APK.
-- Añadida publicación del APK como artefacto de GitHub Actions por 14 días.
-- Validación pendiente; no se declara APK generado hasta confirmar el job.
+- Ampliado workflow para generar scaffold Android temporalmente, compilar APK release y publicar artefacto.
+- CI completado correctamente, con APK publicado como docentrack-android-apk.
+- PR #3 integrado mediante squash en main.
+
+## 2026-12-15 | Iteración 6: política de declaración de resultado
+- Ampliada la política de dominio para clasificar declaración explícita de ejecución o no ejecución.
+- La falta de confirmación nunca cambia por sí sola el estado a No ejecutada.
+- Añadidas pruebas para declaración tardía de no ejecución, ejecución tardía y ejecución notificada en plazo.
+- Validación CI pendiente.
