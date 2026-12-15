@@ -62,7 +62,13 @@ class _SchedulePageState extends State<SchedulePage> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      'L', 'M', 'X', 'J', 'V', 'S', 'D',
+                      'L',
+                      'M',
+                      'X',
+                      'J',
+                      'V',
+                      'S',
+                      'D',
                     ].map(
                       (day) => Expanded(
                         child: Center(
@@ -131,8 +137,18 @@ class _SchedulePageState extends State<SchedulePage> {
 
   String _monthLabel(DateTime date) {
     const names = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
     return '${names[date.month - 1]} ${date.year}';
   }
