@@ -32,9 +32,10 @@
 - Ampliado workflow para generar scaffold Android temporalmente, compilar APK release y publicar artefacto.
 - CI completado correctamente, con APK publicado como docentrack-android-apk.
 - PR #3 integrado mediante squash en main.
+- Revisión posterior detectó que la integración eliminó archivos de navegación del PR #2. Se documentó y se preparó su restauración.
 
-## 2026-12-15 | Iteración 6: política de declaración de resultado
+## 2026-12-15 | Iteración 6: política de declaración y restauración de navegación
 - Ampliada la política de dominio para clasificar declaración explícita de ejecución o no ejecución.
 - La falta de confirmación nunca cambia por sí sola el estado a No ejecutada.
-- Añadidas pruebas para declaración tardía de no ejecución, ejecución tardía y ejecución notificada en plazo.
+- Restaurados los archivos de navegación y sus pruebas que habían desaparecido al integrar PR #3.
 - Validación CI pendiente.
