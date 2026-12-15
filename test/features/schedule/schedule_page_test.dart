@@ -35,9 +35,9 @@ void main() {
     );
   });
 
-  testWidgets('shows empty state when selected day has no demo activities', (
-    tester,
-  ) async {
+  testWidgets(
+    'shows empty state when selected day has no demo activities',
+    (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
 
     await tester.tap(find.bySemanticsLabel('Día 2'));
