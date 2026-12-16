@@ -7,7 +7,6 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
 
     expect(find.text('Calendario'), findsOneWidget);
-    expect(find.text('Actividades del día'), findsOneWidget);
 
     final now = DateTime.now();
     final nextMonth = DateTime(now.year, now.month + 1);
@@ -33,16 +32,31 @@ void main() {
       find.text('${monthNames[nextMonth.month - 1]} ${nextMonth.year}'),
       findsOneWidget,
     );
+
+    await tester.scrollUntilVisible(
+      find.text('Actividades del día'),
+      250,
+    );
+    expect(find.text('Actividades del día'), findsOneWidget);
   });
 
   testWidgets(
     'shows empty state when selected day has no demo activities',
     (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+
       await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
 
-      await tester.tap(find.bySemanticsLabel('Día 2'));
+      final dayTwo = find.bySemanticsLabel('Día 2');
+      await tester.scrollUntilVisible(dayTwo, 200);
+      await tester.tap(dayTwo);
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text('No hay actividades para este día'),
+        250,
+      );
       expect(find.text('No hay actividades para este día'), findsOneWidget);
     },
   );
