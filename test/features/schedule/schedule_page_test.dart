@@ -45,13 +45,13 @@ void main() {
   testWidgets(
     'shows empty state when selected day has no demo activities',
     (tester) async {
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-
       await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
       final listScrollable = find.byType(Scrollable).first;
 
-      final dayTwo = find.bySemanticsLabel('Día 2');
+      final dayTwo = find.descendant(
+        of: find.byType(GridView),
+        matching: find.text('2'),
+      );
       await tester.scrollUntilVisible(
         dayTwo,
         200,
