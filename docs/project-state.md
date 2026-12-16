@@ -42,7 +42,7 @@
 - Interfaz cerrada: carga/error con reintento, confirmación al desactivar y menús accesibles.
 - 31 pruebas del módulo (14 validadores, 6 store, 11 widgets); 39 en total del repositorio.
 - PR #6 abierto para revisión de Carlos: https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/6
-- CI verificada en el runner con Flutter 3.50.3: `dart format` correcto, `flutter analyze` correcto y 39 pruebas en verde. Build APK pendiente de confirmar en el PR.
+- CI verificada en el runner con Flutter 3.50.3: `dart format` correcto, `flutter analyze` correcto, 39 pruebas en verde, scaffold Android generado y APK release compilado y publicado como artefacto `docentrack-android-apk` (run 49754817182).
 - Contrato definitivo de Iván aún no disponible; integración real bloqueada hasta acordarlo.
 - Observación para el líder: la navegación raíz no está presente en el código actual (ver bitácora 2026-12-16). No se modificó porque pertenece a `lib/app`.
 - Regla de formato del repositorio: con `sdk: ">=3.3.0 <4.0.0"` el formateador usa el estilo *short*; no aplicar reindentados del estilo *tall*.

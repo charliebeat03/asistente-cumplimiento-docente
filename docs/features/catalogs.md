@@ -130,7 +130,7 @@ tiene Flutter/Dart, así que no hay ejecución local.
 
 ## 9. Limitaciones conocidas
 - La fuente de datos es temporal y en memoria.
-- Sin ejecución local de pruebas ni APK.
+- APK release construido en CI; aún no instalado ni probado en dispositivo.
 - La navegación raíz está actualmente ausente en `main` (ver bitácora), por lo
   que esta pantalla aún no es alcanzable desde la app.
 - No se valida duplicidad de nombres: no está en el contrato aprobado; requiere

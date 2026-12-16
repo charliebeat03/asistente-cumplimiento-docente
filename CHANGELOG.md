@@ -51,4 +51,4 @@
 - Eliminado el campo privado `_sequence` de `InMemoryCatalogsStore`; su warning `unused_field` hacía fallar `flutter analyze`.
 - Añadidas guardas `mounted` antes de usar `BuildContext` después de `await` en `CatalogsPage`.
 - La prueba de creación de turno ya no depende del tooltip en inglés del selector de hora: usa el icono `Icons.keyboard_outlined`.
-- Verificado en el runner con Flutter 3.50.3: `dart format` sin cambios pendientes, `flutter analyze` correcto y 39 pruebas del repositorio en verde (31 del módulo de catálogos).
+- Verificado en el runner con Flutter 3.50.3: `dart format` sin cambios pendientes, `flutter analyze` correcto, 39 pruebas del repositorio en verde (31 del módulo de catálogos) y APK release compilado y publicado como artefacto.

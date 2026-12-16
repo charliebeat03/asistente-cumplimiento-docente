@@ -158,14 +158,15 @@ se suba el límite inferior del SDK, hay que respetar el estilo *short*.
   ellos el de `package:flutter/material.dart` deprecado a favor de
   `material_ui` en Flutter 3.50, que afecta a todo el proyecto).
 - `flutter test` → 39 pruebas en verde (31 del módulo de catálogos).
+- Scaffold Android, build APK release y artefacto `docentrack-android-apk`: correctos.
+- Run del PR #6: https://github.com/charliebeat03/asistente-cumplimiento-docente/actions/runs/49754817182 (todos los pasos en verde).
 - Sin ejecución local: el equipo no tiene Flutter/Dart en el equipo de edición.
 
 **Riesgos:**
-- El build APK del job del PR no se ha confirmado todavía.
+- APK compilado en CI, pero no instalado ni probado en dispositivo/emulador.
 - Persistencia real (Iván) y adaptador/navegación (Carlos) siguen pendientes.
 
 **Pendiente:**
-- Confirmar en el run del PR #6 que pasan formato, análisis, pruebas y APK.
 - Carlos: revisar, aprobar e integrar el PR #6 (Nelson no hace merge).
 - Iván: publicar repositorios; Carlos: adaptador `CatalogsStore` y navegación.
 
