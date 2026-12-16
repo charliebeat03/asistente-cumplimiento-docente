@@ -3,7 +3,7 @@
 > Documento de continuidad. Distinguir trabajo realizado de trabajo planificado.
 
 ## Última actualización
-2026-12-15
+2026-12-16
 
 ## Identidad y decisiones
 - Aplicación: DocenTrack.
@@ -35,6 +35,16 @@
 - Compilación release APK y publicación como artefacto descargable de GitHub Actions.
 - La generación Android es temporal en CI; no crea todavía la carpeta android/ en el repositorio.
 - Validación de build y artefacto pendiente de la ejecución CI de esta PR.
+
+## Trabajo en curso en feat/nelson-catalogs
+- Módulo de catálogos: pantalla con cuatro pestañas, formularios y validaciones.
+- Puerto `CatalogsStore` y fuente temporal `InMemoryCatalogsStore` (fixtures permitidos) en `lib/features/catalogs`.
+- Interfaz cerrada: carga/error con reintento, confirmación al desactivar y menús accesibles.
+- 31 pruebas escritas (14 validadores, 6 store, 11 widgets), **no ejecutadas**.
+- Sin Flutter/Dart local: formato, análisis y pruebas NO ejecutados; pendiente CI.
+- Contrato definitivo de Iván aún no disponible; integración real bloqueada hasta acordarlo.
+- Observación para el líder: la navegación raíz no está presente en el código actual (ver bitácora 2026-12-16). No se modificó porque pertenece a `lib/app`.
+- Pendiente de Nelson: push y PR (los cuatro commits locales ya están creados).
 
 ## Validación conocida
 - PR #2: GitHub Actions completó correctamente formato, análisis y flutter test.
