@@ -49,7 +49,7 @@ Future<void> _pickTime(
   await tester.tap(
     find.descendant(
       of: dialog,
-      matching: find.byTooltip('Switch to input entry'),
+      matching: find.byIcon(Icons.keyboard_outlined),
     ),
   );
   await tester.pumpAndSettle();
