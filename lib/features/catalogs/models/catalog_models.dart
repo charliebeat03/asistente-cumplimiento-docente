@@ -73,8 +73,7 @@ class CatalogEntry {
       other.isActive == isActive;
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, name, code, description, isActive);
+  int get hashCode => Object.hash(id, kind, name, code, description, isActive);
 }
 
 /// Etiquetas cortas de los días, en el orden de `DateTime.weekday`

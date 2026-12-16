@@ -48,8 +48,8 @@ class InMemoryCatalogsStore implements CatalogsStore {
   }) async* {
     yield currentEntries(kind, includeInactive: includeInactive);
     yield* _entryControllers[kind]!.stream.map(
-      (_) => currentEntries(kind, includeInactive: includeInactive),
-    );
+          (_) => currentEntries(kind, includeInactive: includeInactive),
+        );
   }
 
   @override

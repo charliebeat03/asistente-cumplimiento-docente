@@ -100,9 +100,8 @@ void main() {
     addTearDown(store.dispose);
 
     final emissions = <List<TeachingShiftEntry>>[];
-    final subscription = store
-        .watchShifts(includeInactive: true)
-        .listen(emissions.add);
+    final subscription =
+        store.watchShifts(includeInactive: true).listen(emissions.add);
     addTearDown(subscription.cancel);
 
     await Future<void>.delayed(Duration.zero);
