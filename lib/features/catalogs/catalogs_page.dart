@@ -84,6 +84,9 @@ class _CatalogEntriesTabState extends State<_CatalogEntriesTab> {
     if (result == null) {
       return;
     }
+    if (!mounted) {
+      return;
+    }
     await _runWrite(context, () => widget.store.saveEntry(result));
   }
 
@@ -95,6 +98,9 @@ class _CatalogEntriesTabState extends State<_CatalogEntriesTab> {
         kindLabel: widget.kind.singularLabel.toLowerCase(),
       );
       if (!confirmed) {
+        return;
+      }
+      if (!mounted) {
         return;
       }
     }
@@ -186,6 +192,9 @@ class _ShiftsTabState extends State<_ShiftsTab> {
     if (result == null) {
       return;
     }
+    if (!mounted) {
+      return;
+    }
     await _runWrite(context, () => widget.store.saveShift(result));
   }
 
@@ -197,6 +206,9 @@ class _ShiftsTabState extends State<_ShiftsTab> {
         kindLabel: 'turno',
       );
       if (!confirmed) {
+        return;
+      }
+      if (!mounted) {
         return;
       }
     }

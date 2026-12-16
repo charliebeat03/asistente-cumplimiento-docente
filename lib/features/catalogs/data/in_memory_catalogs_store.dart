@@ -29,8 +29,6 @@ class InMemoryCatalogsStore implements CatalogsStore {
   final StreamController<List<TeachingShiftEntry>> _shiftController =
       StreamController<List<TeachingShiftEntry>>.broadcast();
 
-  int _sequence = 0;
-
   @override
   List<CatalogEntry> currentEntries(
     CatalogKind kind, {
