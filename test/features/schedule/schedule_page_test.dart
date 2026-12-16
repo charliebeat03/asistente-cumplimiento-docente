@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('shows calendar and changes the visible month', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
+    final listScrollable = find.byType(Scrollable).first;
 
     expect(find.text('Calendario'), findsOneWidget);
 
@@ -36,6 +37,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Actividades del día'),
       250,
+      scrollable: listScrollable,
     );
     expect(find.text('Actividades del día'), findsOneWidget);
   });
@@ -47,15 +49,21 @@ void main() {
       addTearDown(semantics.dispose);
 
       await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
+      final listScrollable = find.byType(Scrollable).first;
 
       final dayTwo = find.bySemanticsLabel('Día 2');
-      await tester.scrollUntilVisible(dayTwo, 200);
+      await tester.scrollUntilVisible(
+        dayTwo,
+        200,
+        scrollable: listScrollable,
+      );
       await tester.tap(dayTwo);
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
         find.text('No hay actividades para este día'),
         250,
+        scrollable: listScrollable,
       );
       expect(find.text('No hay actividades para este día'), findsOneWidget);
     },
