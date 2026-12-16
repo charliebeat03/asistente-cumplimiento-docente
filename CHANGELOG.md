@@ -42,5 +42,13 @@
 - Añadidas pruebas unitarias y de widgets del módulo.
 - Interfaz cerrada: estado de carga, error con reintento, confirmación al desactivar y menús accesibles.
 - Ampliada la cobertura a 31 casos: creación de grupo/tipo, edición, desactivación/reactivación, turnos y emisiones de los flujos.
-- Sin ejecución local de formato, análisis ni pruebas (entorno sin Flutter); pendiente CI.
-- Cuatro commits locales en `feat/nelson-catalogs`; sin push ni PR. El patch se entrega en `G:\docentrack-nelson-catalogs.patch`.
+- Sin ejecución local de formato, análisis ni pruebas (entorno sin Flutter); validado en CI.
+- Rama `feat/nelson-catalogs` publicada y PR #6 abierto para revisión de Carlos.
+
+## 2026-12-16 | Iteración 7: catálogos validados por CI (Nelson)
+- PR #6 abierto: https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/6
+- Corregido el formato: `dart format` aplica el estilo *short* porque `pubspec.yaml` declara `sdk: ">=3.3.0 <4.0.0"` (versión de lenguaje 3.3, anterior a 3.7).
+- Eliminado el campo privado `_sequence` de `InMemoryCatalogsStore`; su warning `unused_field` hacía fallar `flutter analyze`.
+- Añadidas guardas `mounted` antes de usar `BuildContext` después de `await` en `CatalogsPage`.
+- La prueba de creación de turno ya no depende del tooltip en inglés del selector de hora: usa el icono `Icons.keyboard_outlined`.
+- Verificado en el runner con Flutter 3.50.3: `dart format` sin cambios pendientes, `flutter analyze` correcto y 39 pruebas del repositorio en verde (31 del módulo de catálogos).

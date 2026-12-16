@@ -111,3 +111,63 @@ indicación del usuario. No se afirma que compilen ni que pasen.
 - Ejecutar `flutter pub get`, `dart format lib test`, `flutter analyze` y
   `flutter test` (CI o compañero con Flutter).
 - Iván: publicar repositorios; Carlos: adaptador y navegación.
+
+## 2026-12-16 | Sesión 8 | Catálogos: formato, análisis y pruebas en verde (Nelson)
+**Rama:** feat/nelson-catalogs · **PR #6:**
+https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/6
+
+**Objetivo:** cerrar la validación del módulo de catálogos en CI y dejar la rama
+lista para la revisión de Carlos. La sesión anterior quedó desactualizada en
+"sin push ni PR": la rama ya está publicada y el PR #6 está abierto.
+
+**Cambios:**
+- Formato: el primer run del CI falló solo en "Check formatting" (3 archivos).
+  Para no adivinar el estilo se ejecutó `dart format` real en el runner con una
+  rama temporal de sondeo (`chore/nelson-format-probe`, ya eliminada local y
+  remotamente) y se aplicó el diff exacto.
+- `in_memory_catalogs_store.dart`: reindentado de la llamada encadenada de
+  `watchEntries` según el formateador.
+- `catalog_models.dart`: `hashCode` de `CatalogEntry` en una sola línea, como
+  exige el formateador.
+- `in_memory_catalogs_store_test.dart`: asignación de `subscription` partida
+  después de `=`.
+- Eliminado el campo privado `_sequence` (warning `unused_field`, fatal para
+  `flutter analyze`).
+- `catalogs_page.dart`: guardas `if (!mounted) return;` tras los `await` antes de
+  usar `BuildContext` (4 avisos `use_build_context_synchronously`).
+- `catalogs_page_test.dart`: la selección de hora usa
+  `find.byIcon(Icons.keyboard_outlined)` en lugar del tooltip en inglés
+  `Switch to input entry`, que cambió en Flutter 3.50.
+
+**Hallazgo técnico (importante para el equipo):** `dart format` aplica el estilo
+*short* (antiguo), no el *tall*, porque `pubspec.yaml` declara
+`sdk: ">=3.3.0 <4.0.0"` y la versión de lenguaje resultante (3.3) es anterior a
+3.7. Por eso los reindentados "modernos" a 2 espacios fallan el CI. Mientras no
+se suba el límite inferior del SDK, hay que respetar el estilo *short*.
+
+**Archivos:** `lib/features/catalogs/data/in_memory_catalogs_store.dart`;
+`lib/features/catalogs/models/catalog_models.dart`;
+`lib/features/catalogs/catalogs_page.dart`;
+`test/features/catalogs/in_memory_catalogs_store_test.dart`;
+`test/features/catalogs/catalogs_page_test.dart`; esta bitácora;
+`docs/project-state.md`; `CHANGELOG.md`.
+
+**Pruebas ejecutadas (runner GitHub Actions, Flutter 3.50.3 / Dart 3.14.3):**
+- `dart format --output=none --set-exit-if-changed lib test` → sin cambios.
+- `flutter analyze --no-fatal-infos` → correcto (quedan solo avisos `info`, entre
+  ellos el de `package:flutter/material.dart` deprecado a favor de
+  `material_ui` en Flutter 3.50, que afecta a todo el proyecto).
+- `flutter test` → 39 pruebas en verde (31 del módulo de catálogos).
+- Sin ejecución local: el equipo no tiene Flutter/Dart en el equipo de edición.
+
+**Riesgos:**
+- El build APK del job del PR no se ha confirmado todavía.
+- Persistencia real (Iván) y adaptador/navegación (Carlos) siguen pendientes.
+
+**Pendiente:**
+- Confirmar en el run del PR #6 que pasan formato, análisis, pruebas y APK.
+- Carlos: revisar, aprobar e integrar el PR #6 (Nelson no hace merge).
+- Iván: publicar repositorios; Carlos: adaptador `CatalogsStore` y navegación.
+
+**Próximo paso:** revisar el run del PR #6 y, tras el contrato de Iván,
+sustituir los fixtures por los repositorios reales.

@@ -100,10 +100,10 @@ Los turnos son configurables: no hay horarios fijos en el código.
   turno, validación de horas y días, desactivación con confirmación y
   reactivación (11 casos).
 
-**Estado real:** escritas y revisadas a mano. El entorno de esta sesión **no
-tiene Flutter/Dart**, por lo que no se ejecutaron `flutter analyze`,
-`flutter test` ni `dart format`. La verificación corresponde a GitHub Actions o
-a un compañero con Flutter.
+**Estado real:** verificado en GitHub Actions (Flutter 3.50.3 / Dart 3.14.3) en
+el PR #6: `dart format` sin cambios, `flutter analyze` correcto y 39 pruebas del
+repositorio en verde (31 de este módulo). El entorno del equipo de edición no
+tiene Flutter/Dart, así que no hay ejecución local.
 
 ### 7.1 Decisiones de interfaz
 - Desactivar pide confirmación (no borra el dato, solo lo oculta de los
@@ -113,10 +113,20 @@ a un compañero con Flutter.
 - Las tarjetas exponen el menú de acciones con etiqueta de accesibilidad
   («Acciones de …»).
 
+### 7.2 Convenciones que afectan a este módulo
+- **Formato:** `pubspec.yaml` declara `sdk: ">=3.3.0 <4.0.0"`, así que
+  `dart format` usa el estilo *short* (versión de lenguaje 3.3, anterior a 3.7).
+  No reindentar a mano con el estilo *tall*: el CI lo rechaza.
+- **Pruebas de widgets:** no depender de tooltips ni textos del framework en
+  inglés. Para el selector de hora se usa `find.byIcon(Icons.keyboard_outlined)`,
+  que no cambia con la localización.
+- **`BuildContext` tras `await`:** comprobar `mounted` antes de volver a usar el
+  contexto (patrón aplicado en `CatalogsPage`).
+
 ## 8. Integración pendiente (Carlos)
 1. Implementar un adaptador de `CatalogsStore` sobre los repositorios de Iván.
 2. Inyectar `CatalogsPage(store: adaptador)` en la navegación raíz.
-3. Ejecutar CI y corregir formato si el formateador difiere.
+3. Revisar e integrar el PR #6.
 
 ## 9. Limitaciones conocidas
 - La fuente de datos es temporal y en memoria.

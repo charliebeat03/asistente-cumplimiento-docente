@@ -36,15 +36,16 @@
 - La generación Android es temporal en CI; no crea todavía la carpeta android/ en el repositorio.
 - Validación de build y artefacto pendiente de la ejecución CI de esta PR.
 
-## Trabajo en curso en feat/nelson-catalogs
+## En revisión: PR #6 (feat/nelson-catalogs)
 - Módulo de catálogos: pantalla con cuatro pestañas, formularios y validaciones.
 - Puerto `CatalogsStore` y fuente temporal `InMemoryCatalogsStore` (fixtures permitidos) en `lib/features/catalogs`.
 - Interfaz cerrada: carga/error con reintento, confirmación al desactivar y menús accesibles.
-- 31 pruebas escritas (14 validadores, 6 store, 11 widgets), **no ejecutadas**.
-- Sin Flutter/Dart local: formato, análisis y pruebas NO ejecutados; pendiente CI.
+- 31 pruebas del módulo (14 validadores, 6 store, 11 widgets); 39 en total del repositorio.
+- PR #6 abierto para revisión de Carlos: https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/6
+- CI verificada en el runner con Flutter 3.50.3: `dart format` correcto, `flutter analyze` correcto y 39 pruebas en verde. Build APK pendiente de confirmar en el PR.
 - Contrato definitivo de Iván aún no disponible; integración real bloqueada hasta acordarlo.
 - Observación para el líder: la navegación raíz no está presente en el código actual (ver bitácora 2026-12-16). No se modificó porque pertenece a `lib/app`.
-- Pendiente de Nelson: push y PR (los cuatro commits locales ya están creados).
+- Regla de formato del repositorio: con `sdk: ">=3.3.0 <4.0.0"` el formateador usa el estilo *short*; no aplicar reindentados del estilo *tall*.
 
 ## Validación conocida
 - PR #2: GitHub Actions completó correctamente formato, análisis y flutter test.
