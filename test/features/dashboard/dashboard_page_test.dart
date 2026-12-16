@@ -12,7 +12,14 @@ void main() {
       expect(find.text('Tu cumplimiento'), findsOneWidget);
       expect(find.text('Programadas'), findsOneWidget);
       expect(find.text('Confirmadas'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Próximas actividades'),
+        250,
+      );
       expect(find.text('Próximas actividades'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Matemática'), 250);
       expect(find.text('Matemática'), findsOneWidget);
     },
   );
