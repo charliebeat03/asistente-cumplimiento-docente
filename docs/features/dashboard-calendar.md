@@ -1,40 +1,41 @@
 # Dashboard y calendario
 
-## Alcance de este módulo
+## Alcance del módulo
 
-Este módulo contiene las primeras pantallas de resumen docente y consulta mensual del calendario:
+Este módulo incorpora las pantallas de resumen docente y consulta mensual del calendario:
 
-- `DashboardPage`: saludo, fecha actual, tarjetas de resumen y lista de próximas actividades.
-- `SchedulePage`: navegación entre meses, selección de fecha y vista de actividades del día.
-- Pruebas de widgets para los estados principales y la interacción del calendario.
+- `DashboardPage`: saludo, fecha actual, indicadores de resumen y próximas actividades.
+- `SchedulePage`: navegación entre meses, selección de fecha y actividades del día.
+- Pruebas de widgets para las pantallas y sus interacciones principales.
 
-## Estado de implementación
+## Implementación y estado de los datos
 
-Las pantallas están creadas dentro de `lib/features/dashboard` y `lib/features/schedule`. El calendario calcula la distribución de días con la API estándar de Dart y no necesita un paquete externo.
+Las pantallas están implementadas en `lib/features/dashboard` y `lib/features/schedule`. El calendario calcula los días y el desplazamiento inicial de cada mes con la API estándar de Dart.
 
-Los datos mostrados son demostrativos. No representan registros guardados ni estadísticas reales. Se reemplazarán por consultas a los contratos aprobados de Iván cuando estén disponibles.
+Los datos que aparecen en el dashboard y el calendario son fixtures demostrativos. No representan registros guardados ni estadísticas reales. La conexión a datos persistidos se hará cuando Iván publique los modelos y consultas definitivos.
 
-## Contratos y límites
+## Límites de responsabilidad
 
-- Las pantallas no importan Drift ni acceden a SQLite.
+- Las pantallas no importan Drift ni acceden directamente a SQLite.
 - No se han creado entidades de persistencia ni repositorios alternativos.
-- El módulo no modifica la navegación global, `main.dart`, tema compartido ni configuración Android.
-- La composición de estas páginas en la navegación de la aplicación debe realizarla Carlos, propietario de `lib/app/**`.
+- No se modifican `lib/app/**`, `lib/main.dart`, la configuración Android ni archivos de otros integrantes.
+- La conexión con la navegación raíz se coordina con Carlos, responsable de la composición global.
+- La regla del plazo de tres horas se mantiene en la capa de dominio; este módulo no reclasifica vencimientos ni convierte automáticamente la falta de confirmación en «No ejecutada».
 
-## Próximos pasos
+## Pendientes para completar la integración
 
-1. Revisar y aprobar las entidades y consultas de actividades que publique Iván.
-2. Sustituir los datos demostrativos por datos del repositorio, manteniendo widgets desacoplados.
-3. Acordar con Carlos la integración de ambas páginas en los destinos globales.
-4. Validar visualmente la aplicación en un dispositivo o emulador Android.
-5. Ampliar la agenda con filtros por día/semana/mes cuando se cierre el alcance funcional.
+1. Recibir de Iván los modelos y contratos definitivos para observar actividades por rango y consultar sus estados.
+2. Sustituir los fixtures por datos del repositorio, sin mover lógica de persistencia a los widgets.
+3. Coordinar con Carlos el reemplazo de los placeholders de Inicio y Calendario por estas páginas.
+4. Instalar y recorrer la aplicación en un dispositivo o emulador Android para validar visualmente las pantallas.
+5. Ajustar la vista a partir de esa prueba y de los criterios funcionales finales del equipo.
 
-## Control de calidad
+## Calidad y artefacto Android
 
-La rama `feat/jorge-ui-calendar` superó en GitHub Actions el formato Dart, el análisis estático, las 8 pruebas Flutter y la generación de la plataforma Android. También terminó correctamente la compilación release y la publicación del artefacto APK.
+La rama `feat/jorge-ui-calendar` superó en GitHub Actions formato Dart, análisis estático, las 8 pruebas Flutter, generación de la plataforma Android, compilación release y carga del artefacto.
 
-Ejecución verificada: [GitHub Actions #49679582376](https://github.com/charliebeat03/asistente-cumplimiento-docente/actions/runs/49679582376).
+Ejecución final verificada: [GitHub Actions #49682151094](https://github.com/charliebeat03/asistente-cumplimiento-docente/actions/runs/49682151094).
 
-Artefacto publicado: `docentrack-android-apk`. GitHub indica que expira el 30 de diciembre de 2026. El build fue realizado en CI; todavía no equivale a una instalación ni a una prueba funcional en un teléfono físico.
+Artefacto: `docentrack-android-apk`, 20,679,306 bytes. GitHub indica que expira el 30 de diciembre de 2026. [Descargar desde la ejecución](https://github.com/charliebeat03/asistente-cumplimiento-docente/actions/runs/49682151094).
 
-La primera ejecución de CI detectó diferencias de formato y fallos en algunas pruebas de widgets. Se corrigieron los archivos de calendario y sus pruebas; la ejecución final confirmó que los controles de calidad pasan.
+La compilación en CI confirma que se genera el APK; no sustituye la instalación y prueba funcional en un dispositivo físico o emulador. La PR de este módulo está lista para revisión, pero la conexión a persistencia y la composición final de la navegación siguen siendo tareas de integración del equipo.
