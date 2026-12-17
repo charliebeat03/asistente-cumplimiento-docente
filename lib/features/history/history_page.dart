@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+Z import 'package:flutter/material.dart';
 
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
@@ -64,9 +64,7 @@ class _HistoryActivity extends StatelessWidget {
           leading: const Icon(Icons.history),
           title: Text('Actividad · ' + activity.subjectId),
           subtitle: Text(
-            _dateLabel(activity.plannedStart) +
-                ' · ' +
-                activity.status.label,
+            _dateLabel(activity.plannedStart) + ' · ' + activity.status.label,
           ),
           children: [
             StreamBuilder<List<ActivityStatusEvent>>(
@@ -94,7 +92,9 @@ class _HistoryActivity extends StatelessWidget {
                         title: Text(event.newStatus.label),
                         subtitle: Text(
                           _dateTimeLabel(event.occurredAt) +
-                              (event.reason == null ? '' : '\n' + event.reason!),
+                              (event.reason == null
+                                  ? ''
+                                  : '\n' + event.reason!),
                         ),
                       ),
                   ],
@@ -119,3 +119,4 @@ class _HistoryActivity extends StatelessWidget {
       ':' +
       date.minute.toString().padLeft(2, '0');
 }
+2026-12-17T14:33:44.2378427

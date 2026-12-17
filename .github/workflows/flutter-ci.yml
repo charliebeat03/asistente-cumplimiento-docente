@@ -22,9 +22,6 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Show formatter output for new history screen
-        run: dart format --output=show lib/features/history/history_page.dart
-
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
