@@ -249,7 +249,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     final start =
         DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
     final previous = widget.initialActivity;
-    final activity = TeachingActivity(
+    var activity = TeachingActivity(
       id: previous?.id ?? '',
       plannedStart: start,
       subjectId: _subjectId!,
@@ -264,7 +264,20 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     );
     try {
       if (previous == null) {
-        await widget.repository.create(activity);
+        final id = await widget.repository.create(activity);
+        activity = TeachingActivity(
+          id: id,
+          plannedStart: activity.plannedStart,
+          plannedEnd: activity.plannedEnd,
+          subjectId: activity.subjectId,
+          groupId: activity.groupId,
+          activityTypeId: activity.activityTypeId,
+          shiftId: activity.shiftId,
+          description: activity.description,
+          status: activity.status,
+          createdAt: activity.createdAt,
+          updatedAt: activity.updatedAt,
+        );
       } else {
         await widget.repository.update(activity);
       }
