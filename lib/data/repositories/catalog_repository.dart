@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../core/database/app_database.dart';
 import '../models/catalog_models.dart';
+import '../models/date_time_codec.dart';
 
 abstract interface class SubjectRepository {
   Stream<List<Subject>> watchAll({bool includeInactive = false});
@@ -34,7 +35,7 @@ abstract class _CatalogRepositoryBase {
   final AppDatabase database;
   final _changes = StreamController<void>.broadcast();
 
-  String get now => DateTime.now().toUtc().toIso8601String();
+  String get now => DateTimeCodec.toUtcIso(DateTime.now());
 
   Stream<List<T>> watch<T>(Future<List<T>> Function() load) async* {
     yield await load();
