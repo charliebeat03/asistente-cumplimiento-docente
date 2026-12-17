@@ -108,12 +108,12 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
 
   @override
   Future<void> update(TeachingActivity activity) async {
-    final existing = await getById(activity.id);
-    if (existing == null) {
-      throw StateError('No existe la actividad ${activity.id}.');
-    }
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
+      final existing = await getById(activity.id);
+      if (existing == null) {
+        throw StateError('No existe la actividad ${activity.id}.');
+      }
       await _database.connection.runUpdate(
         'UPDATE teaching_activities SET planned_start=?,planned_end=?,subject_id=?,'
         'group_id=?,activity_type_id=?,shift_id=?,description=?,status=?,updated_at=? '
@@ -141,23 +141,25 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
 
   @override
   Future<void> cancel(String id, {String? reason}) async {
-    final existing = await getById(id);
-    if (existing == null) {
-      throw StateError('No existe la actividad $id.');
-    }
-    if (existing.status == ActivityStatus.cancelled) {
-      return;
-    }
     final now = DateTime.now().toUtc();
+    var changed = false;
     await _database.transaction(() async {
+      final existing = await getById(id);
+      if (existing == null) {
+        throw StateError('No existe la actividad $id.');
+      }
+      if (existing.status == ActivityStatus.cancelled) {
+        return;
+      }
       await _database.connection.runUpdate(
         'UPDATE teaching_activities SET status=?,updated_at=? WHERE id=?',
         [ActivityStatus.cancelled.name, _iso(now), id],
       );
       await _insertEvent(id, existing.status, ActivityStatus.cancelled, now,
           reason, StatusEventSource.user);
+      changed = true;
     });
-    _changes.add(null);
+    if (changed) _changes.add(null);
   }
 
   @override
@@ -167,19 +169,19 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
       throw ArgumentError(
           'La evidencia debe pertenecer a la actividad indicada.');
     }
-    final existing = await getById(activity.id);
-    if (existing == null) {
-      throw StateError('No existe la actividad ${activity.id}.');
-    }
-    final classified = ConfirmationPolicy.classifyConfirmation(
-      plannedStart: existing.plannedStart,
-      confirmedAt: evidence.confirmedAt,
-    );
-    final confirmationType = classified == ActivityStatus.completedOnTime
-        ? ConfirmationType.onTime
-        : ConfirmationType.late;
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
+      final existing = await getById(activity.id);
+      if (existing == null) {
+        throw StateError('No existe la actividad ${activity.id}.');
+      }
+      final classified = ConfirmationPolicy.classifyConfirmation(
+        plannedStart: existing.plannedStart,
+        confirmedAt: evidence.confirmedAt,
+      );
+      final confirmationType = classified == ActivityStatus.completedOnTime
+          ? ConfirmationType.onTime
+          : ConfirmationType.late;
       await _database.connection.runInsert(
         'INSERT INTO activity_evidences(id,activity_id,confirmed_at,latitude,longitude,'
         'accuracy_meters,location_captured_at,photo_path,notes,confirmation_type,created_at) '
@@ -222,16 +224,16 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   Future<int> refreshExpiredUnconfirmed({DateTime? now}) async {
     final instant = (now ?? DateTime.now()).toUtc();
     final cutoff = instant.subtract(ConfirmationPolicy.allowedWindow);
-    final rows = await _database.connection.runSelect(
-      "SELECT id,status FROM teaching_activities "
-      "WHERE planned_start < ? AND status IN ('scheduled','upcoming','inProgress') "
-      "AND NOT EXISTS (SELECT 1 FROM activity_evidences e "
-      "WHERE e.activity_id = teaching_activities.id)",
-      [_iso(cutoff)],
-    );
-    if (rows.isEmpty) return 0;
+    var changed = 0;
 
     await _database.transaction(() async {
+      final rows = await _database.connection.runSelect(
+        "SELECT id,status FROM teaching_activities "
+        "WHERE planned_start < ? AND status IN ('scheduled','upcoming','inProgress') "
+        "AND NOT EXISTS (SELECT 1 FROM activity_evidences e "
+        "WHERE e.activity_id = teaching_activities.id)",
+        [_iso(cutoff)],
+      );
       for (final row in rows) {
         final previous = ActivityStatus.values.byName(row['status']! as String);
         final id = row['id']! as String;
@@ -247,10 +249,11 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
           'Venció el plazo de confirmación sin evidencia',
           StatusEventSource.system,
         );
+        changed++;
       }
     });
-    _changes.add(null);
-    return rows.length;
+    if (changed > 0) _changes.add(null);
+    return changed;
   }
 
   @override
