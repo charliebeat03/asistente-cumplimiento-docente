@@ -10,6 +10,7 @@ import '../features/history/history_page.dart';
 import '../features/schedule/schedule_page.dart';
 import 'app_shell.dart';
 import 'app_theme.dart';
+import 'docentrack_mark.dart';
 
 /// Punto único de composición: una base SQLite y repositorios compartidos.
 class DocenTrackApp extends StatefulWidget {
@@ -72,32 +73,32 @@ class _DocenTrackAppState extends State<DocenTrackApp>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<_AppServices>(
-      future: _servicesFuture,
-      builder: (context, snapshot) {
-        return MaterialApp(
+  Widget build(BuildContext context) => FutureBuilder<_AppServices>(
+        future: _servicesFuture,
+        builder: (context, snapshot) => MaterialApp(
           title: 'DocenTrack',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           home: snapshot.hasError
-              ? _StartupError(onRetry: () {
-                  setState(() => _servicesFuture = _openServices());
-                })
+              ? _StartupError(
+                  onRetry: () => setState(() => _servicesFuture = _openServices()),
+                )
               : !snapshot.hasData
                   ? const _StartupLoading()
                   : _buildShell(snapshot.data!),
-        );
-      },
-    );
-  }
+        ),
+      );
 
   Widget _buildShell(_AppServices services) => AppShell(
         pages: [
           DashboardPage(
-              repository: services.activities, catalogs: services.catalogs),
+            repository: services.activities,
+            catalogs: services.catalogs,
+          ),
           SchedulePage(
-              repository: services.activities, catalogs: services.catalogs),
+            repository: services.activities,
+            catalogs: services.catalogs,
+          ),
           CatalogsPage(store: services.catalogs),
           HistoryPage(repository: services.activities),
         ],
@@ -120,15 +121,47 @@ class _StartupLoading extends StatelessWidget {
   const _StartupLoading();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Preparando DocenTrack…'),
-            ],
+  Widget build(BuildContext context) => Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF102B55), Color(0xFF071A3E)],
+            ),
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const DocenTrackMark(size: 112),
+                const SizedBox(height: 24),
+                const Text(
+                  'DocenTrack',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Asistente para el cumplimiento docente',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFD5E7FA), fontSize: 14),
+                ),
+                const SizedBox(height: 28),
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Color(0xFF20E3C2),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -147,7 +180,9 @@ class _StartupError extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.storage_rounded, size: 48),
+                const DocenTrackMark(size: 72),
+                const SizedBox(height: 20),
+                const Icon(Icons.storage_rounded, size: 32),
                 const SizedBox(height: 12),
                 const Text(
                   'No se pudo abrir la base de datos local.',
