@@ -11,6 +11,7 @@ void main() {
           Center(child: Text('home-page')),
           Center(child: Text('schedule-page')),
           Center(child: Text('catalogs-page')),
+          Center(child: Text('statistics-page')),
           Center(child: Text('history-page')),
         ],
       ),
@@ -21,7 +22,7 @@ void main() {
     await tester.pumpWidget(buildSubject());
 
     expect(find.text('home-page'), findsOneWidget);
-    expect(find.text('DocenTrack · Inicio'), findsOneWidget);
+    expect(find.text('Inicio'), findsOneWidget);
   });
 
   testWidgets('changes destination and keeps page state in the stack',
@@ -32,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('schedule-page'), findsOneWidget);
-    expect(find.text('DocenTrack · Calendario'), findsOneWidget);
+    expect(find.text('Calendario'), findsOneWidget);
 
     await tester.tap(find.text('Historial').last);
     await tester.pumpAndSettle();
@@ -49,6 +50,7 @@ void main() {
             Text('home-page'),
             Text('schedule-page'),
             Text('catalogs-page'),
+            Text('statistics-page'),
             Text('history-page'),
           ],
         ),
@@ -56,6 +58,6 @@ void main() {
     );
 
     expect(find.text('catalogs-page'), findsOneWidget);
-    expect(find.text('DocenTrack · Catálogos'), findsOneWidget);
+    expect(find.text('Catálogos'), findsOneWidget);
   });
 }
