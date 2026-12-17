@@ -32,7 +32,8 @@ En `lib/data/repositories/teaching_activity_repository.dart`:
 - `watchRange(from, to)`, `getById(id)`, `create(activity)`,
   `update(activity)`, `cancel(id, reason)`,
   `recordConfirmation(activity, evidence)` y
-  `refreshExpiredUnconfirmed(now)`.
+  `refreshExpiredUnconfirmed(now)`, `watchHistory(activityId)` y
+  `getEvidence(activityId)`.
 
 ## Persistencia y transacciones
 - `AppDatabase.open()` abre `docentrack.sqlite` en el directorio privado de
