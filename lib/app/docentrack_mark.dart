@@ -84,9 +84,20 @@ class _DocenTrackMarkPainter extends CustomPainter {
 /// AppBar de marca consistente en todos los módulos principales.
 AppBar docenTrackAppBar(String section, {List<Widget>? actions, PreferredSizeWidget? bottom}) => AppBar(
       leadingWidth: 58,
-      leading: const Padding(
-        padding: EdgeInsets.only(left: 12, top: 7, bottom: 7),
-        child: DocenTrackMark(size: 42),
+      leading: Builder(
+        builder: (context) {
+          if (Navigator.of(context).canPop()) {
+            return IconButton(
+              tooltip: 'Volver',
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back_rounded),
+            );
+          }
+          return const Padding(
+            padding: EdgeInsets.only(left: 12, top: 7, bottom: 7),
+            child: DocenTrackMark(size: 42),
+          );
+        },
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
