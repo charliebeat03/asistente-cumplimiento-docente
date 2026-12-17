@@ -92,14 +92,17 @@ class SqliteCatalogsStore implements CatalogsStore {
         await _subjects.save(data.Subject(
           id: entry.id, name: entry.name, code: entry.code,
           isActive: entry.isActive));
+        break;
       case CatalogKind.group:
         await _groups.save(data.StudentGroup(
           id: entry.id, name: entry.name, description: entry.description,
           isActive: entry.isActive));
+        break;
       case CatalogKind.activityType:
         await _activityTypes.save(data.ActivityType(
           id: entry.id, name: entry.name, description: entry.description,
           isActive: entry.isActive));
+        break;
     }
   }
 

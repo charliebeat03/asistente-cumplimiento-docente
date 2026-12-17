@@ -67,7 +67,7 @@ class _DocenTrackAppState extends State<DocenTrackApp>
       await services.catalogs.dispose();
       await services.activities.dispose();
       await services.database.close();
-    });
+    }, onError: (_) {});
     super.dispose();
   }
 
