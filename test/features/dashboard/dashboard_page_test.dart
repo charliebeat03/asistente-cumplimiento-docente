@@ -11,7 +11,8 @@ void main() {
     final database = await AppDatabase.inMemory();
     final repository = LocalTeachingActivityRepository(database);
     await tester.pumpWidget(MaterialApp(
-      home: DashboardPage(repository: repository, notifications: LocalNotificationService()),
+      home: DashboardPage(
+          repository: repository, notifications: LocalNotificationService()),
     ));
     await tester.pumpAndSettle();
 
