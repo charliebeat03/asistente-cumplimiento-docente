@@ -43,10 +43,45 @@ manifest = root / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
 text = re.sub(r'android:label="[^"]+"', 'android:label="DocenTrack"', text, count=1)
 text = re.sub(r'android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher"', text)
-permission = '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+permission = (
+    '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n'
+    '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n'
+    '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n'
+    '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\\n'
+)
 if "android.permission.ACCESS_FINE_LOCATION" not in text:
     text = text.replace("    <application", permission + "    <application", 1)
+if "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" not in text:
+    receiver = """
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:enabled="true" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+"""
+    text = text.replace("    </application>", receiver + "    </application>", 1)
 manifest.write_text(text, encoding="utf-8")
+
+gradle = Path("android/app/build.gradle.kts")
+if gradle.exists():
+    gradle_text = gradle.read_text(encoding="utf-8")
+    if "isCoreLibraryDesugaringEnabled" not in gradle_text:
+        gradle_text = gradle_text.replace(
+            "compileOptions {",
+            "compileOptions {\\n        isCoreLibraryDesugaringEnabled = true",
+            1,
+        )
+    if "coreLibraryDesugaring(" not in gradle_text:
+        gradle_text = gradle_text.replace(
+            "dependencies {",
+            'dependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
+            1,
+        )
+    gradle.write_text(gradle_text, encoding="utf-8")
 
 launch = """<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
