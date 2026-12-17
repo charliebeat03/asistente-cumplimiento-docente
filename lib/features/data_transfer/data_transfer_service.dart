@@ -87,10 +87,7 @@ class DataTransferService {
     }
     final data = decoded['data'] as Map<String, dynamic>;
     var importedRows = 0;
-    final evidenceDirectory = Directory(
-      p.join((await getApplicationDocumentsDirectory()).path, 'evidence'),
-    );
-    await evidenceDirectory.create(recursive: true);
+    Directory? evidenceDirectory;
     await database.transaction(() async {
       for (final entry in _tables.entries) {
         final rawRows = data[entry.key];
@@ -105,9 +102,18 @@ class DataTransferService {
           final row = Map<String, dynamic>.from(raw);
           if (entry.key == 'activity_evidences' && row['photoBase64'] is String) {
             final bytes = base64Decode(row.remove('photoBase64') as String);
-            final extension = (row.remove('photoExtension') as String?) ?? '.jpg';
+            final requestedExtension =
+                (row.remove('photoExtension') as String?)?.toLowerCase();
+            final extension = const ['.jpg', '.jpeg', '.png', '.webp']
+                    .contains(requestedExtension)
+                ? requestedExtension!
+                : '.jpg';
+            evidenceDirectory ??= Directory(
+              p.join((await getApplicationDocumentsDirectory()).path, 'evidence'),
+            );
+            await evidenceDirectory!.create(recursive: true);
             final photoPath = p.join(
-              evidenceDirectory.path,
+              evidenceDirectory!.path,
               'restored_${DateTime.now().microsecondsSinceEpoch}_$importedRows$extension',
             );
             await File(photoPath).writeAsBytes(bytes, flush: true);
