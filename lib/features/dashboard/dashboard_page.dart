@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
-import '../catalogs/data/catalogs_store.dart';
-import '../activity/activity_form_page.dart';
 
 /// Resumen construido exclusivamente con las actividades persistidas en SQLite.
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, required this.repository, this.catalogs});
+  const DashboardPage({super.key, required this.repository});
 
   final TeachingActivityRepository repository;
-  final CatalogsStore? catalogs;
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +17,6 @@ class DashboardPage extends StatelessWidget {
     final to = from.add(const Duration(days: 1));
     return Scaffold(
       appBar: AppBar(title: const Text('Resumen docente')),
-      floatingActionButton: catalogs == null
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ActivityFormPage(
-                    repository: repository,
-                    catalogs: catalogs!,
-                  ),
-                ),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva actividad'),
-            ),
       body: StreamBuilder<List<TeachingActivity>>(
         stream: repository.watchRange(from, to),
         builder: (context, snapshot) {

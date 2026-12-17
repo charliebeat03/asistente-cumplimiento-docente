@@ -9,6 +9,7 @@ import '../features/dashboard/dashboard_page.dart';
 import '../features/schedule/schedule_page.dart';
 import 'app_shell.dart';
 import 'app_theme.dart';
+import 'module_placeholder.dart';
 
 /// Punto único de composición: una base SQLite y repositorios compartidos.
 class DocenTrackApp extends StatefulWidget {

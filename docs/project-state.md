@@ -66,7 +66,7 @@
 - PR #7 integrado mediante squash en `main` el 2026-12-17.
 - Commit de integración: `f4390e312f0989bf661e7e8646c4c119fceb4b1b`.
 - Incluye SQLite/Drift, esquema v1, modelos de dominio, repositorios de catálogos y actividades, transacciones, evidencias, historial y pruebas.
-- La capa SQLite/Drift quedó conectada a la composición de la aplicación mediante PR #8; Dashboard, Calendario y Catálogos consumen repositorios locales.
+- La capa se encuentra integrada como código, pero todavía no está conectada a la navegación ni a las pantallas.
 - El PR se marcó listo para revisión antes de integrarlo.
 
 
@@ -79,11 +79,13 @@
 - Posteriormente, PR #7 se marcó listo para revisión y se integró en `main`; véase la sección de integración de Iván.
 
 
-## Revisión histórica de entregas — 2026-12-17 (supersedida por PR #8)
-- Nelson publicó el PR #6 (`feat/nelson-catalogs`) y se revisaron su UI, modelos, validadores, formularios y pruebas.
-- PR #6 no se fusionó directamente porque su rama divergía de `main`; el código del módulo fue incorporado y adaptado en la rama de integración final.
-- PR #4 tampoco se fusionó directamente; su navegación y política de declaración explícita fueron integradas en PR #8.
-- El estado actual y la integración efectiva se describen en la sección siguiente.
+## Revisión de entregas pendientes — 2026-12-17
+- Nelson sí publicó su módulo en `feat/nelson-catalogs` y PR #6. Se revisaron los 15 archivos: UI, modelos, validaciones, puerto `CatalogsStore`, almacenamiento temporal, formularios y pruebas.
+- CI del commit `73c2c7cd5e54908dbd0a8440e40b31d56fa2ce11` terminó `success` (run #49755516577).
+- El PR #6 continúa abierto y GitHub informa `mergeable=false`. La rama está 9 commits por delante y 4 por detrás de `main`; requiere sincronización/resolución de conflictos antes de integrar. No se fusionó.
+- PR #4 también continúa abierto; GitHub informa `mergeable=false`. Su rama está 2 commits por delante y 5 por detrás de `main`; requiere sincronización y nueva validación CI antes de integrar.
+- La interfaz de Nelson encaja con los contratos de Iván: `SubjectRepository`, `GroupRepository`, `ActivityTypeRepository` y `TeachingShiftRepository`. El adaptador sigue pendiente.
+- Próximo orden: resolver PR #4 y PR #6 sobre la versión actual de `main`; luego componer dependencias, adaptar catálogos a SQLite, conectar Dashboard/Calendario, activar el refresco de vencimientos y probar Android real.
 
 
 ## Integración final de módulos — PR #8
@@ -98,12 +100,3 @@
 - El APK no se ha instalado ni probado en dispositivo real/emulador.
 
 - APK extraído del artefacto y verificado localmente: `DocenTrack.apk`, 56,959,870 bytes; `unzip -t` terminó sin errores. SHA-256: `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
-
-
-## Estado posterior a la primera compilación integrada
-- El APK del PR #8 fue descargado y extraído; el archivo `app-release.apk` contiene `AndroidManifest.xml`, `classes.dex`, recursos Flutter y bibliotecas nativas.
-- Integridad ZIP: `unzip -t` sin errores. Tamaño APK: 56,959,870 bytes.
-- SHA-256 APK: `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
-- CI de `main` #49973422321, sobre `20c9685c8bdedd3c1ad4b36adfbce24d211b3299`, terminó `success`.
-- La verificación de archivo no sustituye la instalación y prueba funcional en Android real/emulador.
-- Pendiente de implementación: formulario de alta/edición de actividades, pantalla funcional de historial y captura de evidencia GPS/foto. Pendiente de validación: instalación, persistencia tras reinicio, permisos y compatibilidad mínima.
