@@ -40,7 +40,6 @@ void main() {
     expect(foreignKeys.single['foreign_keys'], 1);
   });
 
-
   test('keeps catalog data after closing and reopening the database', () async {
     final directory = await Directory.systemTemp.createTemp('docentrack-db-');
     addTearDown(() => directory.delete(recursive: true));
