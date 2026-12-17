@@ -43,7 +43,7 @@ manifest = root / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
 text = re.sub(r'android:label="[^"]+"', 'android:label="DocenTrack"', text, count=1)
 text = re.sub(r'android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher"', text)
-permission = '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n'
+permission = '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
 if "android.permission.ACCESS_FINE_LOCATION" not in text:
     text = text.replace("    <application", permission + "    <application", 1)
 manifest.write_text(text, encoding="utf-8")
