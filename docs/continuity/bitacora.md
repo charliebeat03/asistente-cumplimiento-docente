@@ -130,3 +130,15 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - CI de `main` #49973422321 también terminó `success`.
 - Se confirmó que el formulario de actividad, la pantalla de historial y la captura de evidencia aún faltan; no se presentan como terminados.
 - Próxima iteración: crear formulario conectado a `CatalogsStore` y `TeachingActivityRepository`, reemplazar placeholder de Historial y validar mediante CI antes de integrar.
+
+
+## 2026-12-17 | Sesión 11 | Formulario, historial y evidencias
+- Verificado que el workflow #50078073869 de PR #9 terminó `success`: formato, análisis, pruebas Flutter, generación de Android, compilación release y subida de artefacto.
+- PR #9 integrado en `main` mediante squash: `3665c33cf1a056783c7c494c8a3102cdd2493a3d`.
+- Descargado el artefacto #17126539273. APK: 57,845,382 bytes; `unzip -t` correcto; SHA-256 `076b283eaf34eac6770e9536b26a76cc38dfa5fa2405f72a21ef469df836e783`.
+- Rama `feat/activity-edit-evidence` y PR #10 creados para edición de actividades y captura de evidencia.
+- La edición reutiliza el formulario de alta y llama al método `update` del repositorio, conservando estado y fecha de creación.
+- La confirmación de ejecución ahora solicita ubicación GPS y registra coordenadas, precisión y hora de captura. La fotografía se puede tomar con cámara o elegir de galería y se copia al almacenamiento privado de la app; solo la ruta se guarda en SQLite.
+- La declaración explícita de no ejecución continúa usando `recordReportedOutcome`, sin GPS y sin cambios a la regla de tres horas.
+- Se actualizaron README y documentos de continuidad para reflejar lo integrado y lo que aún falta.
+- Pendiente: CI/revisión de PR #10, pruebas de permisos y captura en dispositivo real, revisar notificaciones locales y validar persistencia al reiniciar la app.
