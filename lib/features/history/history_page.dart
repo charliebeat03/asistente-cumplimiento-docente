@@ -3,17 +3,42 @@ import 'package:flutter/material.dart';
 import '../../app/docentrack_mark.dart';
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
+import '../../core/database/app_database.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
+import '../data_transfer/data_transfer_page.dart';
 
 /// Historial local de actividades y cambios de estado.
 class HistoryPage extends StatelessWidget {
-  const HistoryPage({super.key, required this.repository});
+  const HistoryPage({
+    super.key,
+    required this.repository,
+    required this.database,
+    required this.onImportComplete,
+  });
 
   final TeachingActivityRepository repository;
+  final AppDatabase database;
+  final VoidCallback onImportComplete;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: docenTrackAppBar('Historial'),
+        appBar: docenTrackAppBar(
+          'Historial',
+          actions: [
+            IconButton(
+              tooltip: 'Copias de seguridad',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => DataTransferPage(
+                    database: database,
+                    onImported: onImportComplete,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.backup_outlined),
+            ),
+          ],
+        ),
         body: StreamBuilder<List<TeachingActivity>>(
           stream: repository.watchRange(
             DateTime(2000),
