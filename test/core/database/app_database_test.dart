@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:docentrack/core/database/app_database.dart';
+import 'package:docentrack/data/models/catalog_models.dart';
+import 'package:docentrack/data/repositories/catalog_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -34,6 +38,31 @@ void main() {
       const [],
     );
     expect(foreignKeys.single['foreign_keys'], 1);
+  });
+
+
+  test('keeps catalog data after closing and reopening the database', () async {
+    final directory = await Directory.systemTemp.createTemp('docentrack-db-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/docentrack.sqlite');
+
+    final firstDatabase = await AppDatabase.openAt(file);
+    final firstRepository = LocalSubjectRepository(firstDatabase);
+    await firstRepository.save(
+      const Subject(id: 'persisted-subject', name: 'Física'),
+    );
+    await firstRepository.dispose();
+    await firstDatabase.close();
+
+    final reopenedDatabase = await AppDatabase.openAt(file);
+    addTearDown(reopenedDatabase.close);
+    final reopenedRepository = LocalSubjectRepository(reopenedDatabase);
+    addTearDown(reopenedRepository.dispose);
+
+    expect(
+      (await reopenedRepository.getById('persisted-subject'))?.name,
+      'Física',
+    );
   });
 
   test('rejects activities with missing catalog references', () async {
