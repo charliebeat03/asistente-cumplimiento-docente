@@ -28,6 +28,24 @@ abstract final class ConfirmationPolicy {
           ? ActivityStatus.completedOnTime
           : ActivityStatus.completedLate;
 
+  /// Clasifica la declaración que el profesor registra en la aplicación.
+  ///
+  /// reportedAt es la hora real del registro, no una hora de ejecución
+  /// retroactiva. Si el profesor declara que no se realizó, el resultado es
+  /// notExecuted. Si declara que sí se realizó, el plazo se evalúa con la hora
+  /// de registro para determinar si fue notificada a tiempo.
+  static ActivityStatus classifyReportedOutcome({
+    required DateTime plannedStart,
+    required DateTime reportedAt,
+    required bool wasExecuted,
+  }) {
+    if (!wasExecuted) return ActivityStatus.notExecuted;
+    return classifyConfirmation(
+      plannedStart: plannedStart,
+      confirmedAt: reportedAt,
+    );
+  }
+
   /// Antes del inicio queda programada; desde el inicio hasta el límite,
   /// en curso; después del límite sin evidencia, sin confirmar en plazo.
   /// Nunca convierte automáticamente el vencimiento en no ejecutada.
