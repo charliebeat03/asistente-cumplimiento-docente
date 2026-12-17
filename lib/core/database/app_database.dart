@@ -51,9 +51,10 @@ class AppDatabase {
     return database;
   }
 
-  /// Fuerza la apertura. El callback setup ya creó/migró el esquema.
+  /// Fuerza la apertura. NativeDatabase ejecuta el callback setup primero;
+  /// QueryExecutorUser permite a Drift completar el ciclo de apertura.
   Future<void> initialize() async {
-    await connection.runSelect('PRAGMA user_version', const []);
+    await connection.executor.ensureOpen(_DatabaseOpenUser());
   }
 
   Future<T> transaction<T>(Future<T> Function() action) {
@@ -112,4 +113,16 @@ void _setupSqliteDatabase(dynamic database) {
     database.execute('ROLLBACK');
     rethrow;
   }
+}
+
+
+class _DatabaseOpenUser extends QueryExecutorUser {
+  @override
+  int get schemaVersion => AppDatabase.schemaVersion;
+
+  @override
+  Future<void> beforeOpen(
+    QueryExecutor executor,
+    OpeningDetails details,
+  ) async {}
 }
