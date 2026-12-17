@@ -16,6 +16,12 @@ abstract interface class TeachingActivityRepository {
   Future<void> cancel(String id, {String? reason});
   Future<void> recordConfirmation(
       TeachingActivity activity, ActivityEvidence evidence);
+  Future<void> recordReportedOutcome(
+    String id, {
+    required bool wasExecuted,
+    DateTime? reportedAt,
+    String? reason,
+  });
   Future<int> refreshExpiredUnconfirmed({DateTime? now});
   Stream<List<ActivityStatusEvent>> watchHistory(String activityId);
   Future<List<ActivityEvidence>> getEvidence(String activityId);
@@ -213,6 +219,51 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
               ? 'Confirmación posterior al plazo'
               : null,
           StatusEventSource.user);
+    });
+    _changes.add(null);
+  }
+
+  /// Persiste una declaración explícita del profesor y su marca temporal.
+  /// El vencimiento por sí solo nunca produce el estado notExecuted.
+  @override
+  Future<void> recordReportedOutcome(
+    String id, {
+    required bool wasExecuted,
+    DateTime? reportedAt,
+    String? reason,
+  }) async {
+    final instant = (reportedAt ?? DateTime.now()).toUtc();
+    await _database.transaction(() async {
+      final existing = await getById(id);
+      if (existing == null) {
+        throw StateError('No existe la actividad $id.');
+      }
+      if (existing.status == ActivityStatus.cancelled ||
+          existing.status == ActivityStatus.completedOnTime ||
+          existing.status == ActivityStatus.completedLate ||
+          existing.status == ActivityStatus.notExecuted) {
+        throw StateError('La actividad ya tiene un resultado definitivo.');
+      }
+      final next = ConfirmationPolicy.classifyReportedOutcome(
+        plannedStart: existing.plannedStart,
+        reportedAt: instant,
+        wasExecuted: wasExecuted,
+      );
+      await _database.connection.runUpdate(
+        'UPDATE teaching_activities SET status=?,updated_at=? WHERE id=?',
+        [next.name, _iso(instant), id],
+      );
+      await _insertEvent(
+        id,
+        existing.status,
+        next,
+        instant,
+        reason ??
+            (wasExecuted
+                ? 'El profesor declaró que la actividad se ejecutó.'
+                : 'El profesor declaró que la actividad no se ejecutó.'),
+        StatusEventSource.user,
+      );
     });
     _changes.add(null);
   }

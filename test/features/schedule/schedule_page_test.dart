@@ -1,13 +1,20 @@
+import 'package:docentrack/core/database/app_database.dart';
+import 'package:docentrack/data/repositories/teaching_activity_repository.dart';
 import 'package:docentrack/features/schedule/schedule_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('shows calendar and changes the visible month', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
-    final listScrollable = find.byType(Scrollable).first;
+    final database = await AppDatabase.inMemory();
+    final repository = LocalTeachingActivityRepository(database);
+    await tester.pumpWidget(MaterialApp(
+      home: SchedulePage(repository: repository),
+    ));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Calendario'), findsOneWidget);
+    final listScrollable = find.byType(Scrollable).first;
+    expect(find.text('Calendario docente'), findsOneWidget);
 
     final now = DateTime.now();
     final nextMonth = DateTime(now.year, now.month + 1);
@@ -28,44 +35,53 @@ void main() {
 
     await tester.tap(find.byTooltip('Mes siguiente'));
     await tester.pumpAndSettle();
-
     expect(
-      find.text('${monthNames[nextMonth.month - 1]} ${nextMonth.year}'),
+      find.text(
+          monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
       findsOneWidget,
     );
-
     await tester.scrollUntilVisible(
-      find.text('Actividades del día'),
+      find.textContaining('Actividades del '),
       250,
       scrollable: listScrollable,
     );
-    expect(find.text('Actividades del día'), findsOneWidget);
+    expect(find.textContaining('Actividades del '), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repository.dispose();
+    await database.close();
   });
 
-  testWidgets(
-    'shows empty state when selected day has no demo activities',
-    (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: SchedulePage()));
-      final listScrollable = find.byType(Scrollable).first;
+  testWidgets('shows an empty state when selected day has no activities',
+      (tester) async {
+    final database = await AppDatabase.inMemory();
+    final repository = LocalTeachingActivityRepository(database);
+    await tester.pumpWidget(MaterialApp(
+      home: SchedulePage(repository: repository),
+    ));
+    await tester.pumpAndSettle();
 
-      final dayTwo = find.descendant(
-        of: find.byType(GridView),
-        matching: find.text('2'),
-      );
-      await tester.scrollUntilVisible(
-        dayTwo,
-        200,
-        scrollable: listScrollable,
-      );
-      await tester.tap(dayTwo);
-      await tester.pumpAndSettle();
+    final listScrollable = find.byType(Scrollable).first;
+    final dayTwo = find
+        .descendant(
+          of: find.byType(GridView),
+          matching: find.text('2'),
+        )
+        .first;
+    await tester.tap(dayTwo);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('No hay actividades registradas para este día.'),
+      250,
+      scrollable: listScrollable,
+    );
+    expect(
+      find.text('No hay actividades registradas para este día.'),
+      findsOneWidget,
+    );
 
-      await tester.scrollUntilVisible(
-        find.text('No hay actividades para este día'),
-        250,
-        scrollable: listScrollable,
-      );
-      expect(find.text('No hay actividades para este día'), findsOneWidget);
-    },
-  );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repository.dispose();
+    await database.close();
+  });
 }

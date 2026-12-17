@@ -20,6 +20,7 @@ abstract interface class GroupRepository {
 
 abstract interface class ActivityTypeRepository {
   Stream<List<ActivityType>> watchAll({bool includeInactive = false});
+  Future<ActivityType?> getById(String id);
   Future<void> save(ActivityType type);
   Future<void> setActive(String id, bool isActive);
 }
@@ -221,6 +222,22 @@ class LocalActivityTypeRepository extends _CatalogRepositoryBase
   @override
   Stream<List<ActivityType>> watchAll({bool includeInactive = false}) =>
       watch(() => _load(includeInactive));
+
+  @override
+  Future<ActivityType?> getById(String id) async {
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,description,is_active FROM activity_types WHERE id=?',
+      [id],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    return ActivityType(
+      id: row['id']! as String,
+      name: row['name']! as String,
+      description: row['description'] as String?,
+      isActive: (row['is_active']! as int) == 1,
+    );
+  }
 
   @override
   Future<void> save(ActivityType type) async {

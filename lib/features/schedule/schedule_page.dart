@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Calendario mensual con selección de fecha y lista diaria demostrativa.
-/// La fuente de datos se conectará al repositorio acordado con Iván.
+import '../../core/domain/activity_status.dart';
+import '../../data/models/activity_models.dart';
+import '../../data/repositories/teaching_activity_repository.dart';
+
+/// Calendario conectado al repositorio SQLite. Los cambios de resultado se
+/// registran explícitamente y quedan auditados en el historial.
 class SchedulePage extends StatefulWidget {
-  const SchedulePage({super.key});
+  const SchedulePage({super.key, required this.repository});
+
+  final TeachingActivityRepository repository;
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -23,95 +29,163 @@ class _SchedulePageState extends State<SchedulePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final from = DateTime(_month.year, _month.month);
+    final to = DateTime(_month.year, _month.month + 1);
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendario')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            elevation: 0,
-            color: theme.colorScheme.surfaceContainerLow,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Row(
+      appBar: AppBar(title: const Text('Calendario docente')),
+      body: StreamBuilder<List<TeachingActivity>>(
+        stream: widget.repository.watchRange(from, to),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('No se pudo cargar el calendario.'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final all = snapshot.data!;
+          final selected = all
+              .where(
+                (activity) =>
+                    activity.plannedStart.year == _selected.year &&
+                    activity.plannedStart.month == _selected.month &&
+                    activity.plannedStart.day == _selected.day,
+              )
+              .toList();
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
                     children: [
-                      IconButton(
-                        tooltip: 'Mes anterior',
-                        onPressed: () => _moveMonth(-1),
-                        icon: const Icon(Icons.chevron_left),
-                      ),
-                      Expanded(
-                        child: Text(
-                          _monthLabel(_month),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Mes anterior',
+                            onPressed: () => _moveMonth(-1),
+                            icon: const Icon(Icons.chevron_left),
                           ),
-                        ),
+                          Expanded(
+                            child: Text(
+                              _monthLabel(_month),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Mes siguiente',
+                            onPressed: () => _moveMonth(1),
+                            icon: const Icon(Icons.chevron_right),
+                          ),
+                        ],
                       ),
-                      IconButton(
-                        tooltip: 'Mes siguiente',
-                        onPressed: () => _moveMonth(1),
-                        icon: const Icon(Icons.chevron_right),
+                      const SizedBox(height: 12),
+                      const Row(
+                        children: [
+                          Expanded(child: Center(child: Text('L'))),
+                          Expanded(child: Center(child: Text('M'))),
+                          Expanded(child: Center(child: Text('X'))),
+                          Expanded(child: Center(child: Text('J'))),
+                          Expanded(child: Center(child: Text('V'))),
+                          Expanded(child: Center(child: Text('S'))),
+                          Expanded(child: Center(child: Text('D'))),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      _CalendarGrid(
+                        month: _month,
+                        selected: _selected,
+                        activityDays: all
+                            .map(
+                              (activity) => DateTime(
+                                activity.plannedStart.year,
+                                activity.plannedStart.month,
+                                activity.plannedStart.day,
+                              ),
+                            )
+                            .toSet(),
+                        onSelect: (day) => setState(() => _selected = day),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  const Row(
-                    children: [
-                      Expanded(child: Center(child: Text('L'))),
-                      Expanded(child: Center(child: Text('M'))),
-                      Expanded(child: Center(child: Text('X'))),
-                      Expanded(child: Center(child: Text('J'))),
-                      Expanded(child: Center(child: Text('V'))),
-                      Expanded(child: Center(child: Text('S'))),
-                      Expanded(child: Center(child: Text('D'))),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  _CalendarGrid(
-                    month: _month,
-                    selected: _selected,
-                    onSelect: (day) => setState(() => _selected = day),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 18),
+              Text(
+                'Actividades del ' + _dateLabel(_selected),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              if (selected.isEmpty)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No hay actividades registradas para este día.',
+                    ),
+                  ),
+                )
+              else
+                for (final activity in selected)
+                  _ActivityCard(
+                    activity: activity,
+                    onReport: () => _reportOutcome(activity),
+                  ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _reportOutcome(TeachingActivity activity) async {
+    final executed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Declarar resultado'),
+        content: const Text(
+          '¿La actividad docente se ejecutó? La declaración quedará '
+          'registrada con la fecha y hora actuales.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, null),
+            child: const Text('Cancelar'),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Actividades del día',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('No se ejecutó'),
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${_selected.day} / ${_selected.month} / ${_selected.year}',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Sí, se ejecutó'),
           ),
-          const SizedBox(height: 12),
-          if (_selected.day == 1) ...const [
-            _DayActivity(
-              time: '8:00 a. m.',
-              title: 'Matemática',
-              detail: '10mo A · Clase',
-            ),
-            _DayActivity(
-              time: '10:00 a. m.',
-              title: 'Física',
-              detail: '11no B · Práctica',
-            ),
-          ] else
-            const _EmptyDay(),
         ],
       ),
     );
+    if (executed == null || !mounted) return;
+    try {
+      await widget.repository.recordReportedOutcome(
+        activity.id,
+        wasExecuted: executed,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Declaración guardada en el historial.'),
+        ),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo guardar: ' + error.toString()),
+        ),
+      );
+    }
   }
 
   void _moveMonth(int amount) {
@@ -138,7 +212,54 @@ class _SchedulePageState extends State<SchedulePage> {
       'Noviembre',
       'Diciembre',
     ];
-    return '${names[date.month - 1]} ${date.year}';
+    return names[date.month - 1] + ' ' + date.year.toString();
+  }
+
+  String _dateLabel(DateTime date) =>
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
+}
+
+class _ActivityCard extends StatelessWidget {
+  const _ActivityCard({
+    required this.activity,
+    required this.onReport,
+  });
+
+  final TeachingActivity activity;
+  final VoidCallback onReport;
+
+  @override
+  Widget build(BuildContext context) {
+    final terminal = activity.status == ActivityStatus.completedOnTime ||
+        activity.status == ActivityStatus.completedLate ||
+        activity.status == ActivityStatus.notExecuted ||
+        activity.status == ActivityStatus.cancelled;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.event_note_outlined),
+        title: Text('Asignatura: ' + activity.subjectId),
+        subtitle: Text(
+          activity.plannedStart.hour.toString().padLeft(2, '0') +
+              ':' +
+              activity.plannedStart.minute.toString().padLeft(2, '0') +
+              ' · Grupo: ' +
+              activity.groupId +
+              ' · ' +
+              activity.status.label,
+        ),
+        trailing: terminal
+            ? const Icon(Icons.verified_outlined)
+            : IconButton(
+                tooltip: 'Declarar resultado',
+                onPressed: onReport,
+                icon: const Icon(Icons.fact_check_outlined),
+              ),
+      ),
+    );
   }
 }
 
@@ -146,11 +267,13 @@ class _CalendarGrid extends StatelessWidget {
   const _CalendarGrid({
     required this.month,
     required this.selected,
+    required this.activityDays,
     required this.onSelect,
   });
 
   final DateTime month;
   final DateTime selected;
+  final Set<DateTime> activityDays;
   final ValueChanged<DateTime> onSelect;
 
   @override
@@ -177,10 +300,11 @@ class _CalendarGrid extends StatelessWidget {
         final active = date.year == selected.year &&
             date.month == selected.month &&
             date.day == selected.day;
+        final hasActivities = activityDays.contains(date);
         return Semantics(
           button: true,
           selected: active,
-          label: 'Día $number',
+          label: 'Día ' + number.toString(),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () => onSelect(date),
@@ -190,77 +314,31 @@ class _CalendarGrid extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: active ? colors.primary : null,
               ),
-              child: Text(
-                number.toString(),
-                style: TextStyle(
-                  color: active ? colors.onPrimary : colors.onSurface,
-                  fontWeight: active ? FontWeight.bold : FontWeight.normal,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    number.toString(),
+                    style: TextStyle(
+                      color: active ? colors.onPrimary : colors.onSurface,
+                      fontWeight: active ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  if (hasActivities)
+                    Container(
+                      width: 4,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: active ? colors.onPrimary : colors.secondary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _DayActivity extends StatelessWidget {
-  const _DayActivity({
-    required this.time,
-    required this.title,
-    required this.detail,
-  });
-
-  final String time;
-  final String title;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: ListTile(
-        leading: const Icon(Icons.event_note_outlined),
-        title: Text(title),
-        subtitle: Text('$time · $detail'),
-      ),
-    );
-  }
-}
-
-class _EmptyDay extends StatelessWidget {
-  const _EmptyDay();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.event_available_outlined,
-            size: 40,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'No hay actividades para este día',
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Selecciona otra fecha para consultar tu agenda.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-      ),
     );
   }
 }

@@ -1,220 +1,171 @@
 import 'package:flutter/material.dart';
 
-/// Dashboard visual inicial. Los registros son demostrativos hasta integrar
-/// el contrato del repositorio de actividades.
+import '../../core/domain/activity_status.dart';
+import '../../data/models/activity_models.dart';
+import '../../data/repositories/teaching_activity_repository.dart';
+
+/// Resumen construido exclusivamente con las actividades persistidas en SQLite.
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, required this.repository});
+
+  final TeachingActivityRepository repository;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final now = DateTime.now();
+    final from = DateTime(now.year, now.month, now.day);
+    final to = from.add(const Duration(days: 1));
     return Scaffold(
       appBar: AppBar(title: const Text('Resumen docente')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            now.hour < 12 ? '¡Buenos días!' : '¡Bienvenido!',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Este es el resumen de tu actividad docente.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Card(
-            color: theme.colorScheme.primary,
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(18),
-              leading: const Icon(
-                Icons.calendar_month_rounded,
-                color: Colors.white,
-                size: 34,
-              ),
-              title: Text(
-                'HOY · ${now.day} / ${now.month}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              subtitle: const Text(
-                'Tienes 3 actividades en tu agenda.',
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
-          const SizedBox(height: 22),
-          Text(
-            'Tu cumplimiento',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Row(
+      body: StreamBuilder<List<TeachingActivity>>(
+        stream: repository.watchRange(from, to),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('No se pudo cargar el resumen.'),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final activities = snapshot.data!;
+          final scheduled = activities
+              .where((a) =>
+                  a.status == ActivityStatus.scheduled ||
+                  a.status == ActivityStatus.upcoming)
+              .length;
+          final completed = activities
+              .where((a) =>
+                  a.status == ActivityStatus.completedOnTime ||
+                  a.status == ActivityStatus.completedLate)
+              .length;
+          final inProgress = activities
+              .where((a) => a.status == ActivityStatus.inProgress)
+              .length;
+          final awaiting = activities
+              .where(
+                  (a) => a.status == ActivityStatus.awaitingOnTimeConfirmation)
+              .length;
+          return ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              Expanded(
-                child: _MetricCard(
-                  title: 'Programadas',
-                  count: '8',
-                  icon: Icons.event_note,
-                  color: Color(0xFF245B8F),
+              Text(
+                now.hour < 12 ? '¡Buenos días!' : '¡Bienvenido!',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 6),
+              Text('Resumen de ' + _dateLabel(now)),
+              const SizedBox(height: 18),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.calendar_month, size: 32),
+                  title: Text(
+                    activities.length.toString() + ' actividades hoy',
+                  ),
+                  subtitle: const Text('Datos guardados localmente'),
                 ),
               ),
-              SizedBox(width: 12),
-              Expanded(
-                child: _MetricCard(
-                  title: 'Confirmadas',
-                  count: '5',
-                  icon: Icons.check_circle_outline,
-                  color: Color(0xFF23845B),
-                ),
+              const SizedBox(height: 16),
+              const Text(
+                'Tu cumplimiento',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
+              const SizedBox(height: 12),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 1.8,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                children: [
+                  _MetricCard(title: 'Programadas', count: scheduled),
+                  _MetricCard(title: 'Ejecutadas', count: completed),
+                  _MetricCard(title: 'En curso', count: inProgress),
+                  _MetricCard(title: 'Sin confirmar', count: awaiting),
+                ],
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Actividades de hoy',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              if (activities.isEmpty)
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No hay actividades registradas para hoy.',
+                    ),
+                  ),
+                )
+              else
+                for (final activity in activities)
+                  _ActivityTile(activity: activity),
             ],
-          ),
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Expanded(
-                child: _MetricCard(
-                  title: 'En curso',
-                  count: '2',
-                  icon: Icons.timelapse,
-                  color: Color(0xFFB7791F),
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: _MetricCard(
-                  title: 'Sin confirmar',
-                  count: '1',
-                  icon: Icons.pending_actions,
-                  color: Color(0xFF9A5B20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Próximas actividades',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          const _ActivityCard(
-            name: 'Matemática',
-            group: '10mo A · Clase',
-            time: '10:00 a. m.',
-            status: 'Programada',
-            icon: Icons.calculate_outlined,
-          ),
-          const _ActivityCard(
-            name: 'Física',
-            group: '11no B · Práctica',
-            time: '1:00 p. m.',
-            status: 'Programada',
-            icon: Icons.science_outlined,
-          ),
-          const _ActivityCard(
-            name: 'Historia',
-            group: '10mo B · Consulta',
-            time: '3:00 p. m.',
-            status: 'En curso',
-            icon: Icons.menu_book_outlined,
-          ),
-        ],
+          );
+        },
       ),
     );
   }
+
+  static String _dateLabel(DateTime date) =>
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.title,
-    required this.count,
-    required this.icon,
-    required this.color,
-  });
+  const _MetricCard({required this.title, required this.count});
 
   final String title;
-  final String count;
-  final IconData icon;
-  final Color color;
+  final int count;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(height: 12),
-            Text(
-              count,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                count.toString(),
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-            ),
-            Text(
-              title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({
-    required this.name,
-    required this.group,
-    required this.time,
-    required this.status,
-    required this.icon,
-  });
-
-  final String name;
-  final String group;
-  final String time;
-  final String status;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.primaryContainer,
-          child: Icon(
-            icon,
-            color: theme.colorScheme.onPrimaryContainer,
+              Text(title),
+            ],
           ),
         ),
-        title: Text(name),
-        subtitle: Text('$group · $status'),
-        trailing: Text(time, style: theme.textTheme.labelMedium),
-      ),
-    );
-  }
+      );
+}
+
+class _ActivityTile extends StatelessWidget {
+  const _ActivityTile({required this.activity});
+
+  final TeachingActivity activity;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(
+          leading: const Icon(Icons.event_note_outlined),
+          title: Text('Actividad · ' + activity.subjectId),
+          subtitle: Text(
+            _timeLabel(activity.plannedStart) + ' · Grupo ' + activity.groupId,
+          ),
+          trailing: Text(
+            activity.status.label,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ),
+      );
+
+  static String _timeLabel(DateTime date) =>
+      date.hour.toString().padLeft(2, '0') +
+      ':' +
+      date.minute.toString().padLeft(2, '0');
 }
