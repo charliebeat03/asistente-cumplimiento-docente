@@ -13,7 +13,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final listScrollable = find.byType(Scrollable).first;
     expect(find.text('Calendario docente'), findsOneWidget);
 
     final now = DateTime.now();
