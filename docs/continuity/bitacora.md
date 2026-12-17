@@ -60,3 +60,9 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Actualizados modelo de datos, contratos y guía de implementación.
 - CI del PR #7 estaba en cola al cerrar esta sesión; no se declara formato, análisis ni pruebas como aprobados.
 - Pendiente: revisión de Carlos, integración de PR #6 de Nelson y adaptador de composición; conexión de dashboard/calendario y pruebas Android reales.
+
+
+### Verificación posterior de CI
+- El callback de configuración SQLite se ejecuta en `NativeDatabase.setup`; el ejecutor Drift se abre explícitamente con `QueryExecutorUser`.
+- En la ejecución CI #49940102600 (commit de código `2e420c6`): formato, análisis estático y pruebas automatizadas pasaron; generación de plataforma Android también pasó.
+- El ensamblado del APK release estaba en curso al actualizar esta bitácora.
