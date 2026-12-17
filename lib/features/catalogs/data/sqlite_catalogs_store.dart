@@ -247,6 +247,14 @@ class SqliteCatalogsStore implements CatalogsStore {
   Future<void> setShiftActive(String id, bool isActive) =>
       _shifts.setActive(id, isActive);
 
+  /// Refresca los flujos después de restaurar datos directamente en SQLite.
+  void refreshAfterExternalImport() {
+    (_subjects as LocalSubjectRepository).notifyChanged();
+    (_groups as LocalGroupRepository).notifyChanged();
+    (_activityTypes as LocalActivityTypeRepository).notifyChanged();
+    (_shifts as LocalTeachingShiftRepository).notifyChanged();
+  }
+
   Future<void> dispose() async {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
