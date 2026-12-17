@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
+
 import 'data/catalogs_store.dart';
 import 'models/catalog_models.dart';
 import 'widgets/catalog_entry_form.dart';
@@ -21,8 +23,8 @@ class CatalogsPage extends StatelessWidget {
     return DefaultTabController(
       length: CatalogKind.values.length + 1,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Catálogos'),
+        appBar: docenTrackAppBar(
+          'Catálogos',
           bottom: TabBar(
             isScrollable: true,
             tabs: [
