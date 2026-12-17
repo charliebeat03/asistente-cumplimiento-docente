@@ -90,3 +90,13 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - No se afirma instalación ni prueba funcional en dispositivo/emulador.
 - Pendiente: componer `AppDatabase` y repositorios en la raíz, adaptar `CatalogsStore` de Nelson, conectar Dashboard/Calendario, ejecutar el vencimiento al iniciar/reanudar y persistir la declaración explícita del resultado.
 - CI posterior al merge en `main` quedó en curso al registrar esta entrada.
+
+
+## 2026-12-17 | Sesión 8 | Revisión de Nelson y estado de integraciones
+- Confirmado PR #6 de Nelson: `feat/nelson-catalogs`, 15 archivos, 2.257 adiciones y 1 eliminación.
+- Revisados pantalla de catálogos, contratos de datos, modelos, validadores, formularios de entradas y turnos, estados de UI y pruebas.
+- CI #49755516577 terminó `success`; no se detectaron incompatibilidades de contrato con los repositorios de Iván.
+- PR #6 se marcó listo para revisión. GitHub reportó `mergeable=false`; la rama tiene 9 commits por delante y 4 por detrás de `main`. No se fusionó para evitar perder cambios recientes.
+- PR #4 también se marcó listo para revisión; GitHub reportó `mergeable=false`, con 2 commits por delante y 5 por detrás de `main`.
+- Se actualizó `docs/project-state.md` con el estado real y el orden seguro de próximos pasos.
+- Pendiente: sincronizar/resolver PR #4 y PR #6 sobre `main`, ejecutar CI de los heads actualizados y solo entonces integrar. Después, implementar adaptador `CatalogsStore`, composición de dependencias, conexión de pantallas y pruebas en Android.
