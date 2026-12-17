@@ -115,7 +115,6 @@ void _setupSqliteDatabase(dynamic database) {
   }
 }
 
-
 class _DatabaseOpenUser extends QueryExecutorUser {
   @override
   int get schemaVersion => AppDatabase.schemaVersion;
