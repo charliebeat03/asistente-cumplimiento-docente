@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/database/app_database.dart';
 
@@ -41,10 +45,25 @@ class DataTransferService {
   Future<String> exportJson() async {
     final data = <String, Object?>{};
     for (final table in _tables.keys) {
-      data[table] = await database.connection.runSelect(
+      final rows = await database.connection.runSelect(
         'SELECT * FROM $table',
         const [],
       );
+      if (table == 'activity_evidences') {
+        final withPhotos = <Map<String, Object?>>[];
+        for (final source in rows) {
+          final row = Map<String, Object?>.from(source);
+          final photoPath = row['photo_path'] as String?;
+          if (photoPath != null && await File(photoPath).exists()) {
+            row['photoBase64'] = base64Encode(await File(photoPath).readAsBytes());
+            row['photoExtension'] = p.extension(photoPath);
+          }
+          withPhotos.add(row);
+        }
+        data[table] = withPhotos;
+      } else {
+        data[table] = rows;
+      }
     }
     return const JsonEncoder.withIndent('  ').convert({
       'format': 'docentrack-backup',
@@ -68,6 +87,10 @@ class DataTransferService {
     }
     final data = decoded['data'] as Map<String, dynamic>;
     var importedRows = 0;
+    final evidenceDirectory = Directory(
+      p.join((await getApplicationDocumentsDirectory()).path, 'evidence'),
+    );
+    await evidenceDirectory.create(recursive: true);
     await database.transaction(() async {
       for (final entry in _tables.entries) {
         final rawRows = data[entry.key];
@@ -79,38 +102,51 @@ class DataTransferService {
           if (raw is! Map<String, dynamic>) {
             throw FormatException('Hay un registro inválido en ${entry.key}.');
           }
-          final columns = raw.keys.toList(growable: false);
+          final row = Map<String, dynamic>.from(raw);
+          if (entry.key == 'activity_evidences' && row['photoBase64'] is String) {
+            final bytes = base64Decode(row.remove('photoBase64') as String);
+            final extension = (row.remove('photoExtension') as String?) ?? '.jpg';
+            final photoPath = p.join(
+              evidenceDirectory.path,
+              'restored_${DateTime.now().microsecondsSinceEpoch}_$importedRows$extension',
+            );
+            await File(photoPath).writeAsBytes(bytes, flush: true);
+            row['photo_path'] = photoPath;
+          }
+          final columns = row.keys.toList(growable: false);
           if (columns.isEmpty ||
               columns.any((column) => !entry.value.contains(column))) {
             throw FormatException('La tabla ${entry.key} contiene campos no permitidos.');
           }
-          final required = entry.value.where((column) =>
-              column == 'id' ||
-              column == 'name' ||
-              column == 'created_at' ||
-              column == 'updated_at' ||
-              column == 'planned_start' ||
-              column == 'subject_id' ||
-              column == 'group_id' ||
-              column == 'activity_type_id' ||
-              column == 'status' ||
-              column == 'activity_id' ||
-              column == 'confirmed_at' ||
-              column == 'latitude' ||
-              column == 'longitude' ||
-              column == 'location_captured_at' ||
-              column == 'confirmation_type' ||
-              column == 'new_status' ||
-              column == 'occurred_at' ||
-              column == 'source');
-          if (required.any((column) => !raw.containsKey(column))) {
+          final required = switch (entry.key) {
+            'subjects' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
+            'student_groups' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
+            'activity_types' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
+            'teaching_shifts' => [
+                'id', 'name', 'start_minutes', 'end_minutes',
+                'weekdays_mask', 'is_active', 'created_at', 'updated_at',
+              ],
+            'teaching_activities' => [
+                'id', 'planned_start', 'subject_id', 'group_id',
+                'activity_type_id', 'status', 'created_at', 'updated_at',
+              ],
+            'activity_evidences' => [
+                'id', 'activity_id', 'confirmed_at', 'latitude', 'longitude',
+                'location_captured_at', 'confirmation_type', 'created_at',
+              ],
+            'activity_status_events' => [
+                'id', 'activity_id', 'new_status', 'occurred_at', 'source',
+              ],
+            _ => const <String>[],
+          };
+          if (required.any((column) => !row.containsKey(column))) {
             throw FormatException('Faltan campos obligatorios en ${entry.key}.');
           }
           final placeholders = List.filled(columns.length, '?').join(',');
           final names = columns.join(',');
           await database.connection.runInsert(
             'INSERT OR IGNORE INTO ${entry.key} ($names) VALUES ($placeholders)',
-            [for (final column in columns) raw[column]],
+            [for (final column in columns) row[column]],
           );
           importedRows++;
         }
