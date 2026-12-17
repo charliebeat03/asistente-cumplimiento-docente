@@ -94,8 +94,10 @@ class _DocenTrackAppState extends State<DocenTrackApp>
 
   Widget _buildShell(_AppServices services) => AppShell(
         pages: [
-          DashboardPage(repository: services.activities, catalogs: services.catalogs),
-          SchedulePage(repository: services.activities, catalogs: services.catalogs),
+          DashboardPage(
+              repository: services.activities, catalogs: services.catalogs),
+          SchedulePage(
+              repository: services.activities, catalogs: services.catalogs),
           CatalogsPage(store: services.catalogs),
           HistoryPage(repository: services.activities),
         ],
