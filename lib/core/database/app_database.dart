@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -18,6 +19,7 @@ class AppDatabase {
   final DatabaseConnection connection;
 
   static const schemaVersion = 1;
+  Future<void> _transactionTail = Future<void>.value();
 
   static Future<AppDatabase> open() async {
     final directory = await getApplicationDocumentsDirectory();
@@ -64,16 +66,24 @@ class AppDatabase {
     }
   }
 
-  Future<T> transaction<T>(Future<T> Function() action) async {
-    await connection.runCustom('BEGIN IMMEDIATE');
-    try {
-      final result = await action();
-      await connection.runCustom('COMMIT');
-      return result;
-    } catch (_) {
-      await connection.runCustom('ROLLBACK');
-      rethrow;
-    }
+  Future<T> transaction<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _transactionTail = _transactionTail.then((_) async {
+      try {
+        await connection.runCustom('BEGIN IMMEDIATE');
+        try {
+          final result = await action();
+          await connection.runCustom('COMMIT');
+          completer.complete(result);
+        } catch (error, stackTrace) {
+          await connection.runCustom('ROLLBACK');
+          completer.completeError(error, stackTrace);
+        }
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
   }
 
   Future<void> close() => connection.close();
