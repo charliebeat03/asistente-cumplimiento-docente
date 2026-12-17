@@ -81,8 +81,8 @@ void main() {
     final repository = LocalTeachingShiftRepository(database);
     addTearDown(repository.dispose);
 
-    expect(
-      () => repository.save(const TeachingShift(
+    await expectLater(
+      repository.save(const TeachingShift(
         id: 'bad-shift',
         name: 'Inválido',
         startMinutes: 10 * 60,
