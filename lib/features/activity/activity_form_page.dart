@@ -6,6 +6,7 @@ import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
 import '../catalogs/data/catalogs_store.dart';
 import '../catalogs/models/catalog_models.dart';
+import '../notifications/local_notification_service.dart';
 
 /// Formulario de alta y edición conectado a catálogos y persistencia SQLite.
 class ActivityFormPage extends StatefulWidget {
@@ -13,11 +14,13 @@ class ActivityFormPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.catalogs,
+    required this.notifications,
     this.initialActivity,
   });
 
   final TeachingActivityRepository repository;
   final CatalogsStore catalogs;
+  final LocalNotificationService notifications;
   final TeachingActivity? initialActivity;
 
   @override
@@ -231,6 +234,10 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       } else {
         await widget.repository.update(activity);
       }
+      await widget.notifications.scheduleActivityReminder(
+        activity,
+        requestPermission: previous == null,
+      );
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on Exception catch (error) {
