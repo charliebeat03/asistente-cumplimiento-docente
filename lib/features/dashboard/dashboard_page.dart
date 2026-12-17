@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
+
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
@@ -19,7 +21,7 @@ class DashboardPage extends StatelessWidget {
     final from = DateTime(now.year, now.month, now.day);
     final to = from.add(const Duration(days: 1));
     return Scaffold(
-      appBar: AppBar(title: const Text('Resumen docente')),
+      appBar: docenTrackAppBar('Resumen docente'),
       floatingActionButton: catalogs == null
           ? null
           : FloatingActionButton.extended(
