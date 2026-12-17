@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:uuid/uuid.dart';
-
 import '../../core/database/app_database.dart';
 import '../models/catalog_models.dart';
 
@@ -31,31 +29,36 @@ abstract interface class TeachingShiftRepository {
   Future<void> setActive(String id, bool isActive);
 }
 
-/// Implementación SQLite/Drift de los cuatro catálogos.
-/// Las emisiones se invalidan después de cada escritura realizada por esta
-/// instancia; cada suscriptor recibe primero una lectura consistente.
-class LocalCatalogRepository
-    implements SubjectRepository, GroupRepository, ActivityTypeRepository,
-        TeachingShiftRepository {
-  LocalCatalogRepository(this._database);
-
-  final AppDatabase _database;
-  final _uuid = const Uuid();
+abstract class _CatalogRepositoryBase {
+  _CatalogRepositoryBase(this.database);
+  final AppDatabase database;
   final _changes = StreamController<void>.broadcast();
 
-  String _now() => DateTime.now().toUtc().toIso8601String();
-  String _date(DateTime value) => value.toUtc().toIso8601String();
+  String get now => DateTime.now().toUtc().toIso8601String();
 
-  @override
-  Stream<List<Subject>> watchAll({bool includeInactive = false}) async* {
-    yield await _subjects(includeInactive);
-    yield* _changes.stream.asyncMap((_) => _subjects(includeInactive));
+  Stream<List<T>> watch<T>(Future<List<T>> Function() load) async* {
+    yield await load();
+    yield* _changes.stream.asyncMap((_) => load());
   }
 
-  Future<List<Subject>> _subjects(bool includeInactive) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id, name, code, is_active FROM subjects'
-      '${includeInactive ? '' : ' WHERE is_active = 1'} ORDER BY name COLLATE NOCASE',
+  void notifyChanged() => _changes.add(null);
+  Future<void> dispose() => _changes.close();
+
+  void requireId(String id) {
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'Debe ser un identificador estable.');
+    }
+  }
+}
+
+class LocalSubjectRepository extends _CatalogRepositoryBase
+    implements SubjectRepository {
+  LocalSubjectRepository(super.database);
+
+  Future<List<Subject>> _load(bool includeInactive) async {
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,code,is_active FROM subjects'
+      '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
       const [],
     );
     return rows.map((r) => Subject(
@@ -67,10 +70,13 @@ class LocalCatalogRepository
   }
 
   @override
+  Stream<List<Subject>> watchAll({bool includeInactive = false}) =>
+      watch(() => _load(includeInactive));
+
+  @override
   Future<Subject?> getById(String id) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id, name, code, is_active FROM subjects WHERE id = ?',
-      [id],
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,code,is_active FROM subjects WHERE id=?', [id],
     );
     if (rows.isEmpty) return null;
     final r = rows.single;
@@ -80,50 +86,54 @@ class LocalCatalogRepository
 
   @override
   Future<void> save(Subject subject) async {
-    final now = _now();
-    await _database.connection.runInsert(
+    requireId(subject.id);
+    if (subject.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    await database.connection.runInsert(
       'INSERT INTO subjects(id,name,code,is_active,created_at,updated_at) '
-      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET '
-      'name=excluded.name, code=excluded.code, is_active=excluded.is_active, '
-      'updated_at=excluded.updated_at',
-      [subject.id.isEmpty ? _uuid.v4() : subject.id, subject.name.trim(),
-        subject.code, subject.isActive ? 1 : 0, now, now],
+      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
+      'code=excluded.code,is_active=excluded.is_active,updated_at=excluded.updated_at',
+      [subject.id, subject.name.trim(), subject.code, subject.isActive ? 1 : 0, now, now],
     );
-    _changes.add(null);
+    notifyChanged();
   }
 
   @override
   Future<void> setActive(String id, bool isActive) async {
-    final count = await _database.connection.runUpdate(
-      'UPDATE subjects SET is_active = ?, updated_at = ? WHERE id = ?',
-      [isActive ? 1 : 0, _now(), id],
+    requireId(id);
+    final count = await database.connection.runUpdate(
+      'UPDATE subjects SET is_active=?,updated_at=? WHERE id=?',
+      [isActive ? 1 : 0, now, id],
     );
     if (count == 0) throw StateError('No existe la asignatura $id.');
-    _changes.add(null);
+    notifyChanged();
+  }
+}
+
+class LocalGroupRepository extends _CatalogRepositoryBase
+    implements GroupRepository {
+  LocalGroupRepository(super.database);
+
+  Future<List<StudentGroup>> _load(bool includeInactive) async {
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,description,is_active FROM student_groups'
+      '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
+      const [],
+    );
+    return rows.map((r) => StudentGroup(
+      id: r['id']! as String, name: r['name']! as String,
+      description: r['description'] as String?,
+      isActive: (r['is_active']! as int) == 1,
+    )).toList(growable: false);
   }
 
   @override
-  Stream<List<StudentGroup>> watchAll({bool includeInactive = false}) async* {
-    yield await _groups(includeInactive);
-    yield* _changes.stream.asyncMap((_) => _groups(includeInactive));
-  }
-
-  Future<List<StudentGroup>> _groups(bool includeInactive) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id,name,description,is_active FROM student_groups'
-      '${includeInactive ? '' : ' WHERE is_active = 1'} ORDER BY name COLLATE NOCASE',
-      const [],
-    );
-    return rows.map((r) => StudentGroup(id: r['id']! as String,
-      name: r['name']! as String, description: r['description'] as String?,
-      isActive: (r['is_active']! as int) == 1)).toList(growable: false);
-  }
+  Stream<List<StudentGroup>> watchAll({bool includeInactive = false}) =>
+      watch(() => _load(includeInactive));
 
   @override
   Future<StudentGroup?> getById(String id) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id,name,description,is_active FROM student_groups WHERE id = ?',
-      [id],
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,description,is_active FROM student_groups WHERE id=?', [id],
     );
     if (rows.isEmpty) return null;
     final r = rows.single;
@@ -134,128 +144,133 @@ class LocalCatalogRepository
 
   @override
   Future<void> save(StudentGroup group) async {
-    final now = _now();
-    await _database.connection.runInsert(
+    requireId(group.id);
+    if (group.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    await database.connection.runInsert(
       'INSERT INTO student_groups(id,name,description,is_active,created_at,updated_at) '
-      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET '
-      'name=excluded.name,description=excluded.description,'
-      'is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [group.id.isEmpty ? _uuid.v4() : group.id, group.name.trim(),
-        group.description, group.isActive ? 1 : 0, now, now],
+      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
+      'description=excluded.description,is_active=excluded.is_active,updated_at=excluded.updated_at',
+      [group.id, group.name.trim(), group.description, group.isActive ? 1 : 0, now, now],
     );
-    _changes.add(null);
+    notifyChanged();
   }
 
   @override
   Future<void> setActive(String id, bool isActive) async {
-    final count = await _database.connection.runUpdate(
+    requireId(id);
+    final count = await database.connection.runUpdate(
       'UPDATE student_groups SET is_active=?,updated_at=? WHERE id=?',
-      [isActive ? 1 : 0, _now(), id],
+      [isActive ? 1 : 0, now, id],
     );
     if (count == 0) throw StateError('No existe el grupo $id.');
-    _changes.add(null);
+    notifyChanged();
+  }
+}
+
+class LocalActivityTypeRepository extends _CatalogRepositoryBase
+    implements ActivityTypeRepository {
+  LocalActivityTypeRepository(super.database);
+
+  Future<List<ActivityType>> _load(bool includeInactive) async {
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,description,is_active FROM activity_types'
+      '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
+      const [],
+    );
+    return rows.map((r) => ActivityType(
+      id: r['id']! as String, name: r['name']! as String,
+      description: r['description'] as String?,
+      isActive: (r['is_active']! as int) == 1,
+    )).toList(growable: false);
   }
 
   @override
-  Stream<List<ActivityType>> watchAll({bool includeInactive = false}) async* {
-    yield await _types(includeInactive);
-    yield* _changes.stream.asyncMap((_) => _types(includeInactive));
-  }
-
-  Future<List<ActivityType>> _types(bool includeInactive) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id,name,description,is_active FROM activity_types'
-      '${includeInactive ? '' : ' WHERE is_active = 1'} ORDER BY name COLLATE NOCASE',
-      const [],
-    );
-    return rows.map((r) => ActivityType(id: r['id']! as String,
-      name: r['name']! as String, description: r['description'] as String?,
-      isActive: (r['is_active']! as int) == 1)).toList(growable: false);
-  }
+  Stream<List<ActivityType>> watchAll({bool includeInactive = false}) =>
+      watch(() => _load(includeInactive));
 
   @override
   Future<void> save(ActivityType type) async {
-    final now = _now();
-    await _database.connection.runInsert(
+    requireId(type.id);
+    if (type.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    await database.connection.runInsert(
       'INSERT INTO activity_types(id,name,description,is_active,created_at,updated_at) '
-      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET '
-      'name=excluded.name,description=excluded.description,'
-      'is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [type.id.isEmpty ? _uuid.v4() : type.id, type.name.trim(),
-        type.description, type.isActive ? 1 : 0, now, now],
+      'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
+      'description=excluded.description,is_active=excluded.is_active,updated_at=excluded.updated_at',
+      [type.id, type.name.trim(), type.description, type.isActive ? 1 : 0, now, now],
     );
-    _changes.add(null);
+    notifyChanged();
   }
 
   @override
   Future<void> setActive(String id, bool isActive) async {
-    final count = await _database.connection.runUpdate(
+    requireId(id);
+    final count = await database.connection.runUpdate(
       'UPDATE activity_types SET is_active=?,updated_at=? WHERE id=?',
-      [isActive ? 1 : 0, _now(), id],
+      [isActive ? 1 : 0, now, id],
     );
     if (count == 0) throw StateError('No existe el tipo de actividad $id.');
-    _changes.add(null);
+    notifyChanged();
+  }
+}
+
+class LocalTeachingShiftRepository extends _CatalogRepositoryBase
+    implements TeachingShiftRepository {
+  LocalTeachingShiftRepository(super.database);
+
+  Future<List<TeachingShift>> _load(bool includeInactive) async {
+    final rows = await database.connection.runSelect(
+      'SELECT id,name,start_minutes,end_minutes,weekdays_mask,is_active '
+      'FROM teaching_shifts'
+      '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY start_minutes',
+      const [],
+    );
+    return rows.map((r) {
+      final mask = r['weekdays_mask']! as int;
+      return TeachingShift(
+        id: r['id']! as String,
+        name: r['name']! as String,
+        startMinutes: r['start_minutes']! as int,
+        endMinutes: r['end_minutes']! as int,
+        weekdays: {for (var day = 1; day <= 7; day++) if ((mask & (1 << (day - 1))) != 0) day},
+        isActive: (r['is_active']! as int) == 1,
+      );
+    }).toList(growable: false);
   }
 
   @override
-  Stream<List<TeachingShift>> watchAll({bool includeInactive = false}) async* {
-    yield await _shifts(includeInactive);
-    yield* _changes.stream.asyncMap((_) => _shifts(includeInactive));
-  }
-
-  Future<List<TeachingShift>> _shifts(bool includeInactive) async {
-    final rows = await _database.connection.runSelect(
-      'SELECT id,name,start_minutes,end_minutes,weekdays_mask,is_active '
-      'FROM teaching_shifts'
-      '${includeInactive ? '' : ' WHERE is_active = 1'} ORDER BY start_minutes',
-      const [],
-    );
-    return rows.map(_shiftFromRow).toList(growable: false);
-  }
-
-  TeachingShift _shiftFromRow(Map<String, Object?> r) {
-    final mask = r['weekdays_mask']! as int;
-    return TeachingShift(
-      id: r['id']! as String,
-      name: r['name']! as String,
-      startMinutes: r['start_minutes']! as int,
-      endMinutes: r['end_minutes']! as int,
-      weekdays: {for (var day = 1; day <= 7; day++) if ((mask & (1 << (day - 1))) != 0) day},
-      isActive: (r['is_active']! as int) == 1,
-    );
-  }
+  Stream<List<TeachingShift>> watchAll({bool includeInactive = false}) =>
+      watch(() => _load(includeInactive));
 
   @override
   Future<void> save(TeachingShift shift) async {
+    requireId(shift.id);
     if (shift.name.trim().isEmpty || shift.startMinutes < 0 ||
+        shift.startMinutes > 1439 || shift.endMinutes < 1 ||
         shift.endMinutes > 1440 || shift.endMinutes <= shift.startMinutes ||
         shift.weekdays.isEmpty || shift.weekdays.any((d) => d < 1 || d > 7)) {
       throw ArgumentError('Los datos del turno no son válidos.');
     }
     final mask = shift.weekdays.fold<int>(0, (value, day) => value | (1 << (day - 1)));
-    final now = _now();
-    await _database.connection.runInsert(
+    await database.connection.runInsert(
       'INSERT INTO teaching_shifts(id,name,start_minutes,end_minutes,weekdays_mask,'
       'is_active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) '
-      'ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
-      'start_minutes=excluded.start_minutes,end_minutes=excluded.end_minutes,'
-      'weekdays_mask=excluded.weekdays_mask,is_active=excluded.is_active,'
-      'updated_at=excluded.updated_at',
-      [shift.id.isEmpty ? _uuid.v4() : shift.id, shift.name.trim(),
-        shift.startMinutes, shift.endMinutes, mask, shift.isActive ? 1 : 0, now, now],
+      'ON CONFLICT(id) DO UPDATE SET name=excluded.name,start_minutes=excluded.start_minutes,'
+      'end_minutes=excluded.end_minutes,weekdays_mask=excluded.weekdays_mask,'
+      'is_active=excluded.is_active,updated_at=excluded.updated_at',
+      [shift.id, shift.name.trim(), shift.startMinutes, shift.endMinutes, mask,
+        shift.isActive ? 1 : 0, now, now],
     );
-    _changes.add(null);
+    notifyChanged();
   }
 
   @override
   Future<void> setActive(String id, bool isActive) async {
-    final count = await _database.connection.runUpdate(
+    requireId(id);
+    final count = await database.connection.runUpdate(
       'UPDATE teaching_shifts SET is_active=?,updated_at=? WHERE id=?',
-      [isActive ? 1 : 0, _now(), id],
+      [isActive ? 1 : 0, now, id],
     );
     if (count == 0) throw StateError('No existe el turno $id.');
-    _changes.add(null);
+    notifyChanged();
   }
-
-  Future<void> dispose() => _changes.close();
 }
