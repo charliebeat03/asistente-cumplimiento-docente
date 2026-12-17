@@ -12,7 +12,7 @@ abstract interface class TeachingActivityRepository {
   Future<String> create(TeachingActivity activity);
   Future<void> update(TeachingActivity activity);
   Future<void> cancel(String id, {String? reason});
-  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);
+  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);\n  Future<int> refreshExpiredUnconfirmed({DateTime? now});
 }
 
 /// Persistencia de actividades. Las transiciones de estado y su evento de
@@ -155,6 +155,42 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
         StatusEventSource.user);
     });
     _changes.add(null);
+  }
+
+
+  /// Marca como "sin confirmar en plazo" las actividades cuyo límite de tres
+  /// horas ya venció y que aún no tienen evidencia. Nunca marca no ejecutada.
+  /// Devuelve la cantidad de actividades actualizadas.
+  @override
+  Future<int> refreshExpiredUnconfirmed({DateTime? now}) async {
+    final instant = (now ?? DateTime.now()).toUtc();
+    final cutoff = instant.subtract(ConfirmationPolicy.allowedWindow);
+    final rows = await _database.connection.runSelect(
+      "SELECT id,status FROM teaching_activities "
+      "WHERE planned_start < ? AND status IN ('scheduled','upcoming','inProgress') "
+      "AND NOT EXISTS (SELECT 1 FROM activity_evidences e "
+      "WHERE e.activity_id = teaching_activities.id)",
+      [_iso(cutoff)],
+    );
+    if (rows.isEmpty) return 0;
+
+    await _database.transaction(() async {
+      for (final row in rows) {
+        final previous = ActivityStatus.values.byName(row['status']! as String);
+        final id = row['id']! as String;
+        await _database.connection.runUpdate(
+          'UPDATE teaching_activities SET status=?,updated_at=? WHERE id=?',
+          [ActivityStatus.awaitingOnTimeConfirmation.name, _iso(instant), id],
+        );
+        await _insertEvent(
+          id, previous, ActivityStatus.awaitingOnTimeConfirmation,
+          instant, 'Venció el plazo de confirmación sin evidencia',
+          StatusEventSource.system,
+        );
+      }
+    });
+    _changes.add(null);
+    return rows.length;
   }
 
   Future<void> _insertEvent(
