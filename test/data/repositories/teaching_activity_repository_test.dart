@@ -146,13 +146,16 @@ void main() {
     );
     expect(events, hasLength(1));
   });
+
   test('persists explicit reported outcomes with real report timestamps',
       () async {
     await repository.create(activity('declared-no'));
+    final noReportedAt =
+        DateTime.now().toUtc().add(const Duration(minutes: 1));
     await repository.recordReportedOutcome(
       'declared-no',
       wasExecuted: false,
-      reportedAt: start.add(const Duration(hours: 5)),
+      reportedAt: noReportedAt,
     );
     expect(
       (await repository.getById('declared-no'))?.status,
@@ -160,13 +163,13 @@ void main() {
     );
     final noHistory = await repository.watchHistory('declared-no').first;
     expect(noHistory.last.source.name, 'user');
-    expect(noHistory.last.occurredAt, start.add(const Duration(hours: 5)));
+    expect(noHistory.last.occurredAt, noReportedAt);
 
     await repository.create(activity('declared-late'));
     await repository.recordReportedOutcome(
       'declared-late',
       wasExecuted: true,
-      reportedAt: start.add(const Duration(hours: 4)),
+      reportedAt: DateTime.now().toUtc().add(const Duration(minutes: 1)),
     );
     expect(
       (await repository.getById('declared-late'))?.status,

@@ -13,6 +13,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    final listScrollable = find.byType(Scrollable).first;
     expect(find.text('Calendario docente'), findsOneWidget);
 
     final now = DateTime.now();
@@ -35,9 +36,14 @@ void main() {
     await tester.tap(find.byTooltip('Mes siguiente'));
     await tester.pumpAndSettle();
     expect(
-        find.text(
-            monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
-        findsOneWidget);
+      find.text(monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('Actividades del '),
+      250,
+      scrollable: listScrollable,
+    );
     expect(find.textContaining('Actividades del '), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -54,6 +60,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    final listScrollable = find.byType(Scrollable).first;
     final dayTwo = find
         .descendant(
           of: find.byType(GridView),
@@ -62,8 +69,15 @@ void main() {
         .first;
     await tester.tap(dayTwo);
     await tester.pumpAndSettle();
-    expect(find.text('No hay actividades registradas para este día.'),
-        findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('No hay actividades registradas para este día.'),
+      250,
+      scrollable: listScrollable,
+    );
+    expect(
+      find.text('No hay actividades registradas para este día.'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await repository.dispose();
