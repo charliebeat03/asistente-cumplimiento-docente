@@ -153,3 +153,11 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Se actualizaron README, estado del proyecto y esta bitácora con funcionalidades, build, hash y validaciones.
 - CI de `main` #50094078214 estaba en cola al cerrar esta actualización.
 - Pendiente de validación humana: instalar APK en Android 8.0+ y probar alta/edición, GPS, cámara, recordatorios, reinicio, historial, estadísticas y backup/restore. No se afirma que estas pruebas físicas se hayan realizado.
+
+
+## 17-12-2026 | Corrección de tarjetas de Estadísticas
+- Incidencia reportada mediante captura: las etiquetas inferiores de las tarjetas de estadísticas se dibujaban cortadas por el límite de cada bloque.
+- Causa localizada: cuadrícula con proporción fija y `Column` con `Spacer`, que dejaban espacio insuficiente para etiquetas y tamaños de texto del dispositivo.
+- Solución aplicada en `main`: altura explícita de 142 dp, distribución vertical natural, etiquetas multilínea y eliminación del `Spacer`.
+- Commit: `12315236aa8bf118b85c8470760b3351f82f2da7`.
+- Próximo paso: validar análisis, pruebas y compilación release en GitHub Actions; entregar el APK de esta compilación y solicitar prueba en el teléfono.
