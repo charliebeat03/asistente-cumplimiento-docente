@@ -36,6 +36,9 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.docentrack --project-name docentrack --no-pub .
 
+      - name: Apply DocenTrack Android branding
+        run: python3 tool/configure_android_branding.py
+
       - name: Build release APK
         run: flutter build apk --release
 
