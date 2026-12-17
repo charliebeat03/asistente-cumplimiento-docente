@@ -118,8 +118,8 @@ class _DocenTrackAppState extends State<DocenTrackApp>
             catalogs: services.catalogs,
             notifications: services.notifications,
           ),
-          StatisticsPage(repository: services.activities),
           CatalogsPage(store: services.catalogs),
+          StatisticsPage(repository: services.activities),
           HistoryPage(
             repository: services.activities,
             database: services.database,
