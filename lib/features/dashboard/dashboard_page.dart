@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../app/docentrack_mark.dart';
-
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
-import '../catalogs/data/catalogs_store.dart';
 import '../activity/activity_form_page.dart';
+import '../catalogs/data/catalogs_store.dart';
 
 /// Resumen construido exclusivamente con las actividades persistidas en SQLite.
 class DashboardPage extends StatelessWidget {
