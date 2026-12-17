@@ -6,13 +6,15 @@ import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
 import '../activity/activity_form_page.dart';
 import '../catalogs/data/catalogs_store.dart';
+import '../notifications/local_notification_service.dart';
 
 /// Resumen construido exclusivamente con las actividades persistidas en SQLite.
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, required this.repository, this.catalogs});
+  const DashboardPage({super.key, required this.repository, this.catalogs, required this.notifications});
 
   final TeachingActivityRepository repository;
   final CatalogsStore? catalogs;
+  final LocalNotificationService notifications;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class DashboardPage extends StatelessWidget {
                   builder: (_) => ActivityFormPage(
                     repository: repository,
                     catalogs: catalogs!,
+                    notifications: notifications,
                   ),
                 ),
               ),
