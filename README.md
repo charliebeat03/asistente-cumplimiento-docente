@@ -1,19 +1,24 @@
 # DocenTrack
 **Asistente para el cumplimiento docente**
 
-Aplicación móvil Android con Flutter y Dart para planificar, organizar y confirmar afectaciones docentes, conservar evidencias y consultar el cumplimiento.
+Aplicación móvil Android desarrollada con Flutter y Dart para planificar actividades docentes, administrar catálogos, registrar resultados y consultar el historial, con funcionamiento offline-first y persistencia local SQLite.
 
-## Estado
-Base inicial Flutter y arquitectura integradas en main. Los módulos de persistencia, dashboard/calendario y catálogos ya pueden comenzar en paralelo siguiendo los contratos y límites de propiedad. No se declara todavía APK ni pruebas Flutter ejecutadas.
+## Estado actual
+- Integración principal completada en `main` mediante PR #8.
+- Dashboard y calendario conectados a SQLite.
+- Catálogos de asignaturas, grupos, tipos de actividad y turnos conectados a SQLite.
+- Regla de tres horas y declaración explícita del resultado persistidas con historial.
+- APK release generado por GitHub Actions y disponible como artefacto.
+- La instalación y prueba funcional en un dispositivo Android todavía está pendiente.
 
-## Decisiones técnicas
-- Android, Flutter y Dart.
-- Arquitectura offline-first.
-- SQLite local; Drift pendiente de validación e implementación.
-- Notificaciones locales.
-- Ubicación GPS asociada a la confirmación; fotografía opcional.
-- Sin backend obligatorio, Firebase ni Supabase.
-- Turnos y horarios configurables.
+## Tecnologías y decisiones
+- Flutter + Dart.
+- SQLite local mediante Drift.
+- Arquitectura offline-first, sin backend obligatorio.
+- Turnos configurables.
+- El vencimiento de tres horas sin confirmación deja la actividad «Sin confirmar en plazo»; nunca la marca automáticamente como «No ejecutada».
+- La declaración explícita posterior del profesor queda registrada con su fecha/hora y evento de auditoría.
+- GPS y fotografía son parte del diseño de evidencias; su captura desde la interfaz está pendiente de completar.
 
 ## Documentación
 - [Requisitos](docs/requirements/requisitos.md)
@@ -28,26 +33,33 @@ Base inicial Flutter y arquitectura integradas en main. Los módulos de persiste
 - [Bitácora](docs/continuity/bitacora.md)
 - [Changelog](CHANGELOG.md)
 
-## Flujo principal
-1. Registrar afectación con fecha, turno, asignatura, grupo y tipo de actividad.
-2. Consultarla en calendario y recibir recordatorios locales.
-3. Confirmar ejecución dentro de las tres horas posteriores al inicio.
-4. Registrar fecha/hora y ubicación; foto opcional.
-5. Consultar historial y estadísticas.
+## Flujo previsto
+1. Configurar asignaturas, grupos, tipos de actividad y turnos.
+2. Registrar actividades docentes con fecha y hora.
+3. Consultarlas en Dashboard y Calendario.
+4. Declarar el resultado y consultar los cambios de estado en Historial.
+5. Incorporar evidencia de ubicación y fotografía cuando el flujo de captura esté habilitado.
 
-## Regla crítica
-Si pasan tres horas sin confirmación, el estado será **Sin confirmar en plazo**, nunca **No ejecutada** automáticamente. El profesor podrá declarar después si se realizó, conservando que el registro fue tardío.
+## Organización del código
+- `lib/app`: raíz, tema y navegación.
+- `lib/core/domain`: reglas de negocio.
+- `lib/core/database` y `lib/data`: SQLite/Drift y repositorios.
+- `lib/features/dashboard` y `schedule`: resumen y calendario.
+- `lib/features/catalogs`: catálogos.
+- `docs/continuity/bitacora.md`: registro de decisiones y próximas tareas.
 
-## Estructura y responsables
-- lib/app: raíz, tema y navegación, responsabilidad de Carlos.
-- lib/core/domain: reglas de negocio compartidas, responsabilidad de Carlos.
-- lib/core/database y lib/data: persistencia, responsabilidad de Iván.
-- lib/features/dashboard y schedule: Jorge.
-- lib/features/catalogs: Nelson.
-- Servicios Android, evidencias, historial y estadísticas: coordinación inicial de Carlos.
+## Integración continua y APK
+GitHub Actions ejecuta formato, análisis estático, pruebas Flutter y compilación Android release. El workflow genera temporalmente la plataforma Android y publica el APK como artefacto `docentrack-android-apk`.
 
-## Integración continua
-GitHub Actions ejecuta en cada push a main y en PR: dependencias, formato, análisis estático y pruebas Flutter. La compilación APK y la prueba en dispositivo se incorporarán cuando se genere la plataforma Android.
+Última compilación integrada:
+- Workflow run: [#49972653710](https://github.com/charliebeat03/asistente-cumplimiento-docente/actions/runs/49972653710)
+- Estado: correcto.
+- Artefacto: `docentrack-android-apk`.
+- La prueba real en dispositivo/emulador sigue pendiente.
 
-## Validación actual
-El entorno de edición no dispone de Flutter ni Dart. No se han ejecutado pub get, format, analyze, tests, build ni instalación Android. La plataforma Android debe generarse con Flutter CLI y validarse en un entorno con SDK. Android 8.0 sigue siendo un objetivo preliminar.
+## Equipo
+Equipo de cuatro integrantes:
+- Carlos: coordinación, arquitectura e integración.
+- Iván: persistencia SQLite/Drift.
+- Jorge: Dashboard y calendario.
+- Nelson: catálogos.

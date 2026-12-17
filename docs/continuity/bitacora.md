@@ -121,3 +121,12 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Pendiente real: instalar el APK y probar en Android; completar formulario de creación/edición de actividades, pantalla de historial y captura GPS/foto de evidencia. No afirmar que estas partes están terminadas.
 
 - Descargado el artefacto y extraído `app-release.apk` como `DocenTrack.apk`: 56,959,870 bytes. Verificación `unzip -t`: sin errores. SHA-256 APK: `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
+
+
+## 2026-12-17 | Sesión 10 | APK verificado y siguiente iteración de UI
+- El PR #8 ya está integrado en `main`; los PR #4 y #6 quedaron cerrados sin fusión directa porque su funcionalidad fue absorbida por la integración final.
+- El CI #49972653710 terminó `success` y publicó `docentrack-android-apk` (artefacto 17078807967).
+- APK descargado y extraído: 56,959,870 bytes; `unzip -t` sin errores; SHA-256 `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
+- CI de `main` #49973422321 también terminó `success`.
+- Se confirmó que el formulario de actividad, la pantalla de historial y la captura de evidencia aún faltan; no se presentan como terminados.
+- Próxima iteración: crear formulario conectado a `CatalogsStore` y `TeachingActivityRepository`, reemplazar placeholder de Historial y validar mediante CI antes de integrar.
