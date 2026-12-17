@@ -119,3 +119,5 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Artefacto `docentrack-android-apk`, ID `17078807967`, disponible hasta 2026-12-31. ZIP de 26,894,825 bytes; SHA-256 `69d8eda8bb6e3119e37145ea90a7c183e422f811b627568bf5eab599fccd4b0e`.
 - Los PR #4 y #6 quedaron supersedidos por PR #8 y se cerraron sin una segunda fusión.
 - Pendiente real: instalar el APK y probar en Android; completar formulario de creación/edición de actividades, pantalla de historial y captura GPS/foto de evidencia. No afirmar que estas partes están terminadas.
+
+- Descargado el artefacto y extraído `app-release.apk` como `DocenTrack.apk`: 56,959,870 bytes. Verificación `unzip -t`: sin errores. SHA-256 APK: `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
