@@ -25,8 +25,8 @@
 - PR #1 integrado mediante squash.
 - PR #2 integró inicialmente navegación Material 3 y pruebas, pero PR #3 eliminó accidentalmente esos archivos al integrarse.
 - PR #3 integró el workflow de compilación APK; el APK se generó en CI, pero la navegación quedó ausente en `main`.
-- PR #4 (restauración de navegación y política de declaración explícita) sigue abierto y pendiente de revisión/CI.
-- PR #5 (Jorge) y PR #7 (Iván) integrados mediante squash.
+- PR #4 (restauración de navegación y política de declaración explícita) quedó integrado mediante PR #8.
+- PR #5 (Jorge), PR #7 (Iván) y PR #8 (integración final) integrados mediante squash.
 
 ## Build Android
 - GitHub Actions genera temporalmente la plataforma Android, compila el APK release y publica el artefacto `docentrack-android-apk`.
@@ -34,31 +34,30 @@
 
 ## Validación conocida
 - PR #2: GitHub Actions completó correctamente formato, análisis y flutter test.
-- El PR #7 completó formato, análisis, pruebas y compilación APK en CI sobre el commit de código `2e420c6` (run #49940102600). Una ejecución posterior falló únicamente en Gradle por HTTP 429 de Maven Central; se reintentó y la integración tiene una nueva ejecución CI en curso.
+- El PR #7 completó formato, análisis, pruebas y compilación APK en CI (run #49940102600). La integración final PR #8 completó formato, análisis, todas las pruebas, generación Android, APK release y subida del artefacto (run #49972653710).
 - El APK se verificó como paquete Android y ZIP íntegro, pero no se ha instalado ni probado en dispositivo/emulador.
 - No se ha ejecutado Flutter localmente en el entorno de edición.
 - La compatibilidad mínima Android API 26 continúa siendo objetivo preliminar, pendiente de confirmar con el scaffold y pruebas reales.
 
 ## Entregas del equipo
 - Iván: capa base SQLite/Drift integrada (PR #7).
-- Jorge: dashboard y calendario integrados (PR #5), todavía con fixtures.
-- Nelson: módulo de catálogos en revisión en PR #6, todavía con `InMemoryCatalogsStore`.
+- Jorge: dashboard y calendario integrados (PR #5); ahora consumen el repositorio SQLite a través de la composición de la app.
+- Nelson: módulo de catálogos integrado (PR #8); `CatalogsStore` está adaptado a SQLite mediante `SqliteCatalogsStore`.
 - Cada integrante trabaja en su rama y entrega mediante PR; no editar `main` directamente.
 
 ## Próximos pasos de Carlos
-1. Revisar e integrar PR #4 para restaurar navegación y política de declaración explícita.
-2. Integrar PR #6 de Nelson tras revisión y conectar `CatalogsStore` con los repositorios reales.
-3. Componer una única instancia de `AppDatabase` y los repositorios en `lib/app`.
-4. Conectar Dashboard y Calendario a `TeachingActivityRepository`.
-5. Invocar `refreshExpiredUnconfirmed` al iniciar/reanudar la app y persistir la declaración explícita del resultado.
-6. Instalar el APK y probar el flujo completo en un dispositivo/emulador Android.
+1. Instalar el APK en un Android real/emulador y comprobar apertura, persistencia tras reinicio y navegación.
+2. Completar la creación/edición de actividades desde la interfaz; el repositorio ya permite crear y actualizar, pero falta el formulario de actividad.
+3. Sustituir el destino Historial placeholder por una pantalla conectada a `watchHistory`.
+4. Completar captura de evidencia de confirmación (GPS, precisión y foto opcional) y probar permisos/ausencia de ubicación.
+5. Confirmar compatibilidad mínima Android y documentar resultados de prueba.
 
 ## Riesgos y decisiones pendientes
 - Confirmar versiones Flutter/Dart y dependencias.
 - Confirmar versión mínima Android mediante pruebas.
 - Diseñar y probar futuras migraciones SQLite; el esquema actual es v1.
-- La capa de persistencia aún no está conectada a la composición raíz ni a las pantallas.
-- La navegación que se integró originalmente en PR #2 no está actualmente en `main`; su restauración está pendiente mediante PR #4.
+- La creación/edición de actividades desde la UI y la pantalla de historial siguen pendientes.
+- La captura de GPS/foto aún no está conectada a la pantalla de declaración de resultado.
 - Definir UX cuando GPS no esté disponible o se deniegue permiso.
 - Definir transferencia offline entre profesores.
 
@@ -87,3 +86,15 @@
 - PR #4 también continúa abierto; GitHub informa `mergeable=false`. Su rama está 2 commits por delante y 5 por detrás de `main`; requiere sincronización y nueva validación CI antes de integrar.
 - La interfaz de Nelson encaja con los contratos de Iván: `SubjectRepository`, `GroupRepository`, `ActivityTypeRepository` y `TeachingShiftRepository`. El adaptador sigue pendiente.
 - Próximo orden: resolver PR #4 y PR #6 sobre la versión actual de `main`; luego componer dependencias, adaptar catálogos a SQLite, conectar Dashboard/Calendario, activar el refresco de vencimientos y probar Android real.
+
+
+## Integración final de módulos — PR #8
+- PR #8 integrado mediante squash en `main` el 2026-12-17.
+- Commit de integración: `e739f929ed4ec22e1f0b82ed4393b5a95e64db76`.
+- Incluye la restauración de navegación AppShell, el módulo de catálogos de Nelson, la política de declaración explícita y la composición de dependencias.
+- `SqliteCatalogsStore` conecta el puerto de Nelson con `SubjectRepository`, `GroupRepository`, `ActivityTypeRepository` y `TeachingShiftRepository` de Iván.
+- Dashboard y Calendario leen actividades desde `TeachingActivityRepository`; la app abre una única instancia de `AppDatabase` y refresca vencimientos al iniciar y al reanudar.
+- `recordReportedOutcome` guarda el resultado explícito, estado y evento de historial dentro de una transacción. El vencimiento por sí solo continúa sin marcar `notExecuted`.
+- CI #49972653710 terminó `success`: formato, análisis, pruebas, generación de plataforma Android, compilación APK release y subida del artefacto.
+- Artefacto: `docentrack-android-apk`, ID `17078807967`, disponible hasta 2026-12-31. ZIP: 26,894,825 bytes; SHA-256 del ZIP `69d8eda8bb6e3119e37145ea90a7c183e422f811b627568bf5eab599fccd4b0e`.
+- El APK no se ha instalado ni probado en dispositivo real/emulador.
