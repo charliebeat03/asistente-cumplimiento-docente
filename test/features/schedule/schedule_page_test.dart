@@ -36,7 +36,8 @@ void main() {
     await tester.tap(find.byTooltip('Mes siguiente'));
     await tester.pumpAndSettle();
     expect(
-      find.text(monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
+      find.text(
+          monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(

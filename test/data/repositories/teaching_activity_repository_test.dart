@@ -150,8 +150,7 @@ void main() {
   test('persists explicit reported outcomes with real report timestamps',
       () async {
     await repository.create(activity('declared-no'));
-    final noReportedAt =
-        DateTime.now().toUtc().add(const Duration(minutes: 1));
+    final noReportedAt = DateTime.now().toUtc().add(const Duration(minutes: 1));
     await repository.recordReportedOutcome(
       'declared-no',
       wasExecuted: false,
