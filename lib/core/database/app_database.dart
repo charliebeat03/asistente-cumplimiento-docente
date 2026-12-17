@@ -10,9 +10,9 @@ import 'schema.dart';
 
 /// SQLite local administrado por Drift.
 ///
-/// Se usa DatabaseConnection con SQL explícito para mantener el esquema y las
-/// migraciones visibles y evitar código generado durante esta primera versión.
-/// Los repositorios no deben acceder directamente al executor.
+/// El esquema y las migraciones se ejecutan en el callback `setup` de
+/// NativeDatabase, antes de que Drift empiece a procesar consultas. Se usa
+/// DatabaseConnection con SQL explícito para no requerir código generado.
 class AppDatabase {
   AppDatabase._(this.connection);
 
@@ -31,7 +31,10 @@ class AppDatabase {
   /// escenarios de almacenamiento controlado.
   static Future<AppDatabase> openAt(File file) async {
     await file.parent.create(recursive: true);
-    final executor = NativeDatabase.createInBackground(file);
+    final executor = NativeDatabase.createInBackground(
+      file,
+      setup: _setupSqliteDatabase,
+    );
     final database = AppDatabase._(DatabaseConnection(executor));
     await database.initialize();
     return database;
@@ -40,16 +43,17 @@ class AppDatabase {
   /// Constructor para pruebas aisladas. No persiste en disco.
   static Future<AppDatabase> inMemory() async {
     final database = AppDatabase._(
-      DatabaseConnection(NativeDatabase.memory()),
+      DatabaseConnection(
+        NativeDatabase.memory(setup: _setupSqliteDatabase),
+      ),
     );
     await database.initialize();
     return database;
   }
 
+  /// Fuerza la apertura. El callback setup ya creó/migró el esquema.
   Future<void> initialize() async {
-    // Drift abre el ejecutor antes de permitir SQL. Las migraciones se ejecutan
-    // desde QueryExecutorUser.beforeOpen, que es el hook oficial de apertura.
-    await connection.executor.ensureOpen(_AppDatabaseExecutorUser());
+    await connection.runSelect('PRAGMA user_version', const []);
   }
 
   Future<T> transaction<T>(Future<T> Function() action) {
@@ -78,38 +82,34 @@ class AppDatabase {
   }
 }
 
-class _AppDatabaseExecutorUser extends QueryExecutorUser {
-  @override
-  int get schemaVersion => AppDatabase.schemaVersion;
+/// Callback de SQLite ejecutado antes de que Drift use la conexión.
+///
+/// Debe permanecer como función top-level porque NativeDatabase puede
+/// ejecutarlo en su isolate de base de datos.
+void _setupSqliteDatabase(dynamic database) {
+  database.execute('PRAGMA foreign_keys = ON');
 
-  @override
-  Future<void> beforeOpen(
-    QueryExecutor executor,
-    OpeningDetails details,
-  ) async {
-    await executor.runCustom('PRAGMA foreign_keys = ON');
-    final currentVersion = details.versionBefore ?? 0;
-    if (currentVersion > AppDatabase.schemaVersion) {
-      throw StateError(
-        'La base de datos usa una versión más reciente '
-        '($currentVersion) que esta aplicación (${AppDatabase.schemaVersion}).',
-      );
-    }
+  final rows = database.select('PRAGMA user_version');
+  final currentVersion = (rows.first['user_version'] as int?) ?? 0;
+  if (currentVersion > AppDatabase.schemaVersion) {
+    throw StateError(
+      'La base de datos usa una versión más reciente '
+      '($currentVersion) que esta aplicación (${AppDatabase.schemaVersion}).',
+    );
+  }
+  if (currentVersion == AppDatabase.schemaVersion) return;
 
+  database.execute('BEGIN IMMEDIATE');
+  try {
     if (currentVersion < 1) {
-      await executor.runCustom('BEGIN IMMEDIATE');
-      try {
-        for (final statement in initialSchema) {
-          await executor.runCustom(statement);
-        }
-        await executor.runCustom(
-          'PRAGMA user_version = ${AppDatabase.schemaVersion}',
-        );
-        await executor.runCustom('COMMIT');
-      } catch (_) {
-        await executor.runCustom('ROLLBACK');
-        rethrow;
+      for (final statement in initialSchema) {
+        database.execute(statement);
       }
     }
+    database.execute('PRAGMA user_version = ${AppDatabase.schemaVersion}');
+    database.execute('COMMIT');
+  } catch (_) {
+    database.execute('ROLLBACK');
+    rethrow;
   }
 }
