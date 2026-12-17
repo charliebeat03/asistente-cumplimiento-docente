@@ -66,9 +66,15 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       types: values[2] as List<CatalogEntry>,
       shifts: values[3] as List<TeachingShiftEntry>,
     );
-    _subjectId ??= options.subjects.isEmpty ? null : options.subjects.first.id;
-    _groupId ??= options.groups.isEmpty ? null : options.groups.first.id;
-    _typeId ??= options.types.isEmpty ? null : options.types.first.id;
+    if (_subjectId == null || !options.subjects.any((item) => item.id == _subjectId)) {
+      _subjectId = options.subjects.isEmpty ? null : options.subjects.first.id;
+    }
+    if (_groupId == null || !options.groups.any((item) => item.id == _groupId)) {
+      _groupId = options.groups.isEmpty ? null : options.groups.first.id;
+    }
+    if (_typeId == null || !options.types.any((item) => item.id == _typeId)) {
+      _typeId = options.types.isEmpty ? null : options.types.first.id;
+    }
     if (_shiftId != null && !options.shifts.any((item) => item.id == _shiftId)) {
       _shiftId = null;
     }
