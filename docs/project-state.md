@@ -98,3 +98,5 @@
 - CI #49972653710 terminó `success`: formato, análisis, pruebas, generación de plataforma Android, compilación APK release y subida del artefacto.
 - Artefacto: `docentrack-android-apk`, ID `17078807967`, disponible hasta 2026-12-31. ZIP: 26,894,825 bytes; SHA-256 del ZIP `69d8eda8bb6e3119e37145ea90a7c183e422f811b627568bf5eab599fccd4b0e`.
 - El APK no se ha instalado ni probado en dispositivo real/emulador.
+
+- APK extraído del artefacto y verificado localmente: `DocenTrack.apk`, 56,959,870 bytes; `unzip -t` terminó sin errores. SHA-256: `ad902eed7296bd7074895fa9bf9bffaadf82ab5b5c9dfa5029f3189e849b3bba`.
