@@ -34,3 +34,10 @@
 - Añadida compilación release APK.
 - Añadida publicación del APK como artefacto de GitHub Actions por 14 días.
 - Validación pendiente; no se declara APK generado hasta confirmar el job.
+
+
+## [Unreleased] - 2026-12-17
+### Added
+- Persistencia local SQLite mediante Drift, con esquema inicial versionado.
+- Repositorios para catálogos, turnos y actividades; historial y evidencias transaccionales.
+- Pruebas de integridad referencial y reglas temporales de confirmación.
