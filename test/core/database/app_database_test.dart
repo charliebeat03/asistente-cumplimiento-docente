@@ -17,15 +17,17 @@ void main() {
       const [],
     );
     final names = tables.map((row) => row['name']).toSet();
-    expect(names, containsAll({
-      'subjects',
-      'student_groups',
-      'activity_types',
-      'teaching_shifts',
-      'teaching_activities',
-      'activity_evidences',
-      'activity_status_events',
-    }));
+    expect(
+        names,
+        containsAll({
+          'subjects',
+          'student_groups',
+          'activity_types',
+          'teaching_shifts',
+          'teaching_activities',
+          'activity_evidences',
+          'activity_status_events',
+        }));
 
     final foreignKeys = await database.connection.runSelect(
       'PRAGMA foreign_keys',

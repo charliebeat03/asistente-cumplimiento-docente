@@ -13,7 +13,8 @@ abstract interface class TeachingActivityRepository {
   Future<String> create(TeachingActivity activity);
   Future<void> update(TeachingActivity activity);
   Future<void> cancel(String id, {String? reason});
-  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);
+  Future<void> recordConfirmation(
+      TeachingActivity activity, ActivityEvidence evidence);
   Future<int> refreshExpiredUnconfirmed({DateTime? now});
   Stream<List<ActivityStatusEvent>> watchHistory(String activityId);
   Future<List<ActivityEvidence>> getEvidence(String activityId);
@@ -32,20 +33,22 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   DateTime _date(Object? value) => DateTimeCodec.fromUtcIso(value! as String);
 
   TeachingActivity _fromRow(Map<String, Object?> row) => TeachingActivity(
-    id: row['id']! as String,
-    plannedStart: _date(row['planned_start']),
-    plannedEnd: row['planned_end'] == null ? null : _date(row['planned_end']),
-    subjectId: row['subject_id']! as String,
-    groupId: row['group_id']! as String,
-    activityTypeId: row['activity_type_id']! as String,
-    shiftId: row['shift_id'] as String?,
-    description: row['description'] as String?,
-    status: ActivityStatus.values.byName(row['status']! as String),
-    createdAt: _date(row['created_at']),
-    updatedAt: _date(row['updated_at']),
-  );
+        id: row['id']! as String,
+        plannedStart: _date(row['planned_start']),
+        plannedEnd:
+            row['planned_end'] == null ? null : _date(row['planned_end']),
+        subjectId: row['subject_id']! as String,
+        groupId: row['group_id']! as String,
+        activityTypeId: row['activity_type_id']! as String,
+        shiftId: row['shift_id'] as String?,
+        description: row['description'] as String?,
+        status: ActivityStatus.values.byName(row['status']! as String),
+        createdAt: _date(row['created_at']),
+        updatedAt: _date(row['updated_at']),
+      );
 
-  static const _select = 'SELECT id,planned_start,planned_end,subject_id,group_id,'
+  static const _select =
+      'SELECT id,planned_start,planned_end,subject_id,group_id,'
       'activity_type_id,shift_id,description,status,created_at,updated_at '
       'FROM teaching_activities';
 
@@ -66,7 +69,8 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   @override
   Future<TeachingActivity?> getById(String id) async {
     final rows = await _database.connection.runSelect(
-      '$_select WHERE id = ?', [id],
+      '$_select WHERE id = ?',
+      [id],
     );
     return rows.isEmpty ? null : _fromRow(rows.single);
   }
@@ -80,11 +84,22 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
         'INSERT INTO teaching_activities(id,planned_start,planned_end,subject_id,'
         'group_id,activity_type_id,shift_id,description,status,created_at,updated_at) '
         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-        [id, _iso(activity.plannedStart), activity.plannedEnd == null ? null : _iso(activity.plannedEnd!),
-          activity.subjectId, activity.groupId, activity.activityTypeId, activity.shiftId,
-          activity.description, activity.status.name, now, now],
+        [
+          id,
+          _iso(activity.plannedStart),
+          activity.plannedEnd == null ? null : _iso(activity.plannedEnd!),
+          activity.subjectId,
+          activity.groupId,
+          activity.activityTypeId,
+          activity.shiftId,
+          activity.description,
+          activity.status.name,
+          now,
+          now
+        ],
       );
-      await _insertEvent(id, null, activity.status, DateTime.now(), null, StatusEventSource.user);
+      await _insertEvent(id, null, activity.status, DateTime.now(), null,
+          StatusEventSource.user);
     });
     _changes.add(null);
     return id;
@@ -93,19 +108,30 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   @override
   Future<void> update(TeachingActivity activity) async {
     final existing = await getById(activity.id);
-    if (existing == null) throw StateError('No existe la actividad ${activity.id}.');
+    if (existing == null)
+      throw StateError('No existe la actividad ${activity.id}.');
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
       await _database.connection.runUpdate(
         'UPDATE teaching_activities SET planned_start=?,planned_end=?,subject_id=?,'
         'group_id=?,activity_type_id=?,shift_id=?,description=?,status=?,updated_at=? '
         'WHERE id=?',
-        [_iso(activity.plannedStart), activity.plannedEnd == null ? null : _iso(activity.plannedEnd!),
-          activity.subjectId, activity.groupId, activity.activityTypeId, activity.shiftId,
-          activity.description, activity.status.name, _iso(now), activity.id],
+        [
+          _iso(activity.plannedStart),
+          activity.plannedEnd == null ? null : _iso(activity.plannedEnd!),
+          activity.subjectId,
+          activity.groupId,
+          activity.activityTypeId,
+          activity.shiftId,
+          activity.description,
+          activity.status.name,
+          _iso(now),
+          activity.id
+        ],
       );
       if (existing.status != activity.status) {
-        await _insertEvent(activity.id, existing.status, activity.status, now, null, StatusEventSource.user);
+        await _insertEvent(activity.id, existing.status, activity.status, now,
+            null, StatusEventSource.user);
       }
     });
     _changes.add(null);
@@ -122,45 +148,65 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
         'UPDATE teaching_activities SET status=?,updated_at=? WHERE id=?',
         [ActivityStatus.cancelled.name, _iso(now), id],
       );
-      await _insertEvent(id, existing.status, ActivityStatus.cancelled, now, reason, StatusEventSource.user);
+      await _insertEvent(id, existing.status, ActivityStatus.cancelled, now,
+          reason, StatusEventSource.user);
     });
     _changes.add(null);
   }
 
   @override
-  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence) async {
+  Future<void> recordConfirmation(
+      TeachingActivity activity, ActivityEvidence evidence) async {
     if (activity.id != evidence.activityId) {
-      throw ArgumentError('La evidencia debe pertenecer a la actividad indicada.');
+      throw ArgumentError(
+          'La evidencia debe pertenecer a la actividad indicada.');
     }
     final existing = await getById(activity.id);
-    if (existing == null) throw StateError('No existe la actividad ${activity.id}.');
+    if (existing == null)
+      throw StateError('No existe la actividad ${activity.id}.');
     final classified = ConfirmationPolicy.classifyConfirmation(
       plannedStart: existing.plannedStart,
       confirmedAt: evidence.confirmedAt,
     );
-    final confirmationType = classified == ActivityStatus.completedOnTime ? ConfirmationType.onTime : ConfirmationType.late;
+    final confirmationType = classified == ActivityStatus.completedOnTime
+        ? ConfirmationType.onTime
+        : ConfirmationType.late;
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
       await _database.connection.runInsert(
         'INSERT INTO activity_evidences(id,activity_id,confirmed_at,latitude,longitude,'
         'accuracy_meters,location_captured_at,photo_path,notes,confirmation_type,created_at) '
         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-        [evidence.id.isEmpty ? _uuid.v4() : evidence.id, evidence.activityId,
-          _iso(evidence.confirmedAt), evidence.latitude, evidence.longitude,
-          evidence.accuracyMeters, _iso(evidence.locationCapturedAt), evidence.photoPath,
-          evidence.notes, confirmationType.name, _iso(now)],
+        [
+          evidence.id.isEmpty ? _uuid.v4() : evidence.id,
+          evidence.activityId,
+          _iso(evidence.confirmedAt),
+          evidence.latitude,
+          evidence.longitude,
+          evidence.accuracyMeters,
+          _iso(evidence.locationCapturedAt),
+          evidence.photoPath,
+          evidence.notes,
+          confirmationType.name,
+          _iso(now)
+        ],
       );
       await _database.connection.runUpdate(
         'UPDATE teaching_activities SET status=?,updated_at=? WHERE id=?',
         [classified.name, _iso(now), activity.id],
       );
-      await _insertEvent(activity.id, existing.status, classified, now,
-        confirmationType == ConfirmationType.late ? 'Confirmación posterior al plazo' : null,
-        StatusEventSource.user);
+      await _insertEvent(
+          activity.id,
+          existing.status,
+          classified,
+          now,
+          confirmationType == ConfirmationType.late
+              ? 'Confirmación posterior al plazo'
+              : null,
+          StatusEventSource.user);
     });
     _changes.add(null);
   }
-
 
   /// Marca como "sin confirmar en plazo" las actividades cuyo límite de tres
   /// horas ya venció y que aún no tienen evidencia. Nunca marca no ejecutada.
@@ -187,8 +233,11 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
           [ActivityStatus.awaitingOnTimeConfirmation.name, _iso(instant), id],
         );
         await _insertEvent(
-          id, previous, ActivityStatus.awaitingOnTimeConfirmation,
-          instant, 'Venció el plazo de confirmación sin evidencia',
+          id,
+          previous,
+          ActivityStatus.awaitingOnTimeConfirmation,
+          instant,
+          'Venció el plazo de confirmación sin evidencia',
           StatusEventSource.system,
         );
       }
@@ -196,7 +245,6 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
     _changes.add(null);
     return rows.length;
   }
-
 
   @override
   Stream<List<ActivityStatusEvent>> watchHistory(String activityId) async* {
@@ -210,17 +258,21 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
       'FROM activity_status_events WHERE activity_id=? ORDER BY occurred_at,id',
       [activityId],
     );
-    return rows.map((row) => ActivityStatusEvent(
-      id: row['id']! as String,
-      activityId: row['activity_id']! as String,
-      previousStatus: row['previous_status'] == null
-          ? null
-          : ActivityStatus.values.byName(row['previous_status']! as String),
-      newStatus: ActivityStatus.values.byName(row['new_status']! as String),
-      occurredAt: _date(row['occurred_at']),
-      reason: row['reason'] as String?,
-      source: StatusEventSource.values.byName(row['source']! as String),
-    )).toList(growable: false);
+    return rows
+        .map((row) => ActivityStatusEvent(
+              id: row['id']! as String,
+              activityId: row['activity_id']! as String,
+              previousStatus: row['previous_status'] == null
+                  ? null
+                  : ActivityStatus.values
+                      .byName(row['previous_status']! as String),
+              newStatus:
+                  ActivityStatus.values.byName(row['new_status']! as String),
+              occurredAt: _date(row['occurred_at']),
+              reason: row['reason'] as String?,
+              source: StatusEventSource.values.byName(row['source']! as String),
+            ))
+        .toList(growable: false);
   }
 
   @override
@@ -231,20 +283,22 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
       'FROM activity_evidences WHERE activity_id=? ORDER BY confirmed_at,id',
       [activityId],
     );
-    return rows.map((row) => ActivityEvidence(
-      id: row['id']! as String,
-      activityId: row['activity_id']! as String,
-      confirmedAt: _date(row['confirmed_at']),
-      latitude: (row['latitude']! as num).toDouble(),
-      longitude: (row['longitude']! as num).toDouble(),
-      accuracyMeters: (row['accuracy_meters'] as num?)?.toDouble(),
-      locationCapturedAt: _date(row['location_captured_at']),
-      photoPath: row['photo_path'] as String?,
-      notes: row['notes'] as String?,
-      confirmationType: ConfirmationType.values.byName(
-        row['confirmation_type']! as String,
-      ),
-    )).toList(growable: false);
+    return rows
+        .map((row) => ActivityEvidence(
+              id: row['id']! as String,
+              activityId: row['activity_id']! as String,
+              confirmedAt: _date(row['confirmed_at']),
+              latitude: (row['latitude']! as num).toDouble(),
+              longitude: (row['longitude']! as num).toDouble(),
+              accuracyMeters: (row['accuracy_meters'] as num?)?.toDouble(),
+              locationCapturedAt: _date(row['location_captured_at']),
+              photoPath: row['photo_path'] as String?,
+              notes: row['notes'] as String?,
+              confirmationType: ConfirmationType.values.byName(
+                row['confirmation_type']! as String,
+              ),
+            ))
+        .toList(growable: false);
   }
 
   Future<void> _insertEvent(
@@ -258,7 +312,15 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
     await _database.connection.runInsert(
       'INSERT INTO activity_status_events(id,activity_id,previous_status,new_status,'
       'occurred_at,reason,source) VALUES(?,?,?,?,?,?,?)',
-      [_uuid.v4(), activityId, previous?.name, next.name, _iso(occurredAt), reason, source.name],
+      [
+        _uuid.v4(),
+        activityId,
+        previous?.name,
+        next.name,
+        _iso(occurredAt),
+        reason,
+        source.name
+      ],
     );
   }
 

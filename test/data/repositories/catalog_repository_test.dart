@@ -12,7 +12,8 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('creates, updates and deactivates subjects without deleting them', () async {
+  test('creates, updates and deactivates subjects without deleting them',
+      () async {
     final repository = LocalSubjectRepository(database);
     addTearDown(repository.dispose);
 
@@ -24,7 +25,8 @@ void main() {
       code: 'MAT-2',
     ));
 
-    expect((await repository.getById('subject-1'))?.name, 'Matemática avanzada');
+    expect(
+        (await repository.getById('subject-1'))?.name, 'Matemática avanzada');
     await repository.setActive('subject-1', false);
     expect(await repository.getById('subject-1'), isNotNull);
     expect(

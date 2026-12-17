@@ -62,12 +62,14 @@ class LocalSubjectRepository extends _CatalogRepositoryBase
       '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
       const [],
     );
-    return rows.map((r) => Subject(
-      id: r['id']! as String,
-      name: r['name']! as String,
-      code: r['code'] as String?,
-      isActive: (r['is_active']! as int) == 1,
-    )).toList(growable: false);
+    return rows
+        .map((r) => Subject(
+              id: r['id']! as String,
+              name: r['name']! as String,
+              code: r['code'] as String?,
+              isActive: (r['is_active']! as int) == 1,
+            ))
+        .toList(growable: false);
   }
 
   @override
@@ -77,23 +79,35 @@ class LocalSubjectRepository extends _CatalogRepositoryBase
   @override
   Future<Subject?> getById(String id) async {
     final rows = await database.connection.runSelect(
-      'SELECT id,name,code,is_active FROM subjects WHERE id=?', [id],
+      'SELECT id,name,code,is_active FROM subjects WHERE id=?',
+      [id],
     );
     if (rows.isEmpty) return null;
     final r = rows.single;
-    return Subject(id: r['id']! as String, name: r['name']! as String,
-      code: r['code'] as String?, isActive: (r['is_active']! as int) == 1);
+    return Subject(
+        id: r['id']! as String,
+        name: r['name']! as String,
+        code: r['code'] as String?,
+        isActive: (r['is_active']! as int) == 1);
   }
 
   @override
   Future<void> save(Subject subject) async {
     requireId(subject.id);
-    if (subject.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    if (subject.name.trim().isEmpty)
+      throw ArgumentError('El nombre es obligatorio.');
     await database.connection.runInsert(
       'INSERT INTO subjects(id,name,code,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
       'code=excluded.code,is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [subject.id, subject.name.trim(), subject.code, subject.isActive ? 1 : 0, now, now],
+      [
+        subject.id,
+        subject.name.trim(),
+        subject.code,
+        subject.isActive ? 1 : 0,
+        now,
+        now
+      ],
     );
     notifyChanged();
   }
@@ -120,11 +134,14 @@ class LocalGroupRepository extends _CatalogRepositoryBase
       '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
       const [],
     );
-    return rows.map((r) => StudentGroup(
-      id: r['id']! as String, name: r['name']! as String,
-      description: r['description'] as String?,
-      isActive: (r['is_active']! as int) == 1,
-    )).toList(growable: false);
+    return rows
+        .map((r) => StudentGroup(
+              id: r['id']! as String,
+              name: r['name']! as String,
+              description: r['description'] as String?,
+              isActive: (r['is_active']! as int) == 1,
+            ))
+        .toList(growable: false);
   }
 
   @override
@@ -134,24 +151,35 @@ class LocalGroupRepository extends _CatalogRepositoryBase
   @override
   Future<StudentGroup?> getById(String id) async {
     final rows = await database.connection.runSelect(
-      'SELECT id,name,description,is_active FROM student_groups WHERE id=?', [id],
+      'SELECT id,name,description,is_active FROM student_groups WHERE id=?',
+      [id],
     );
     if (rows.isEmpty) return null;
     final r = rows.single;
-    return StudentGroup(id: r['id']! as String, name: r['name']! as String,
-      description: r['description'] as String?,
-      isActive: (r['is_active']! as int) == 1);
+    return StudentGroup(
+        id: r['id']! as String,
+        name: r['name']! as String,
+        description: r['description'] as String?,
+        isActive: (r['is_active']! as int) == 1);
   }
 
   @override
   Future<void> save(StudentGroup group) async {
     requireId(group.id);
-    if (group.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    if (group.name.trim().isEmpty)
+      throw ArgumentError('El nombre es obligatorio.');
     await database.connection.runInsert(
       'INSERT INTO student_groups(id,name,description,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
       'description=excluded.description,is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [group.id, group.name.trim(), group.description, group.isActive ? 1 : 0, now, now],
+      [
+        group.id,
+        group.name.trim(),
+        group.description,
+        group.isActive ? 1 : 0,
+        now,
+        now
+      ],
     );
     notifyChanged();
   }
@@ -178,11 +206,14 @@ class LocalActivityTypeRepository extends _CatalogRepositoryBase
       '${includeInactive ? '' : ' WHERE is_active=1'} ORDER BY name COLLATE NOCASE',
       const [],
     );
-    return rows.map((r) => ActivityType(
-      id: r['id']! as String, name: r['name']! as String,
-      description: r['description'] as String?,
-      isActive: (r['is_active']! as int) == 1,
-    )).toList(growable: false);
+    return rows
+        .map((r) => ActivityType(
+              id: r['id']! as String,
+              name: r['name']! as String,
+              description: r['description'] as String?,
+              isActive: (r['is_active']! as int) == 1,
+            ))
+        .toList(growable: false);
   }
 
   @override
@@ -192,12 +223,20 @@ class LocalActivityTypeRepository extends _CatalogRepositoryBase
   @override
   Future<void> save(ActivityType type) async {
     requireId(type.id);
-    if (type.name.trim().isEmpty) throw ArgumentError('El nombre es obligatorio.');
+    if (type.name.trim().isEmpty)
+      throw ArgumentError('El nombre es obligatorio.');
     await database.connection.runInsert(
       'INSERT INTO activity_types(id,name,description,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
       'description=excluded.description,is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [type.id, type.name.trim(), type.description, type.isActive ? 1 : 0, now, now],
+      [
+        type.id,
+        type.name.trim(),
+        type.description,
+        type.isActive ? 1 : 0,
+        now,
+        now
+      ],
     );
     notifyChanged();
   }
@@ -232,7 +271,10 @@ class LocalTeachingShiftRepository extends _CatalogRepositoryBase
         name: r['name']! as String,
         startMinutes: r['start_minutes']! as int,
         endMinutes: r['end_minutes']! as int,
-        weekdays: {for (var day = 1; day <= 7; day++) if ((mask & (1 << (day - 1))) != 0) day},
+        weekdays: {
+          for (var day = 1; day <= 7; day++)
+            if ((mask & (1 << (day - 1))) != 0) day
+        },
         isActive: (r['is_active']! as int) == 1,
       );
     }).toList(growable: false);
@@ -245,21 +287,34 @@ class LocalTeachingShiftRepository extends _CatalogRepositoryBase
   @override
   Future<void> save(TeachingShift shift) async {
     requireId(shift.id);
-    if (shift.name.trim().isEmpty || shift.startMinutes < 0 ||
-        shift.startMinutes > 1439 || shift.endMinutes < 1 ||
-        shift.endMinutes > 1440 || shift.endMinutes <= shift.startMinutes ||
-        shift.weekdays.isEmpty || shift.weekdays.any((d) => d < 1 || d > 7)) {
+    if (shift.name.trim().isEmpty ||
+        shift.startMinutes < 0 ||
+        shift.startMinutes > 1439 ||
+        shift.endMinutes < 1 ||
+        shift.endMinutes > 1440 ||
+        shift.endMinutes <= shift.startMinutes ||
+        shift.weekdays.isEmpty ||
+        shift.weekdays.any((d) => d < 1 || d > 7)) {
       throw ArgumentError('Los datos del turno no son válidos.');
     }
-    final mask = shift.weekdays.fold<int>(0, (value, day) => value | (1 << (day - 1)));
+    final mask =
+        shift.weekdays.fold<int>(0, (value, day) => value | (1 << (day - 1)));
     await database.connection.runInsert(
       'INSERT INTO teaching_shifts(id,name,start_minutes,end_minutes,weekdays_mask,'
       'is_active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?) '
       'ON CONFLICT(id) DO UPDATE SET name=excluded.name,start_minutes=excluded.start_minutes,'
       'end_minutes=excluded.end_minutes,weekdays_mask=excluded.weekdays_mask,'
       'is_active=excluded.is_active,updated_at=excluded.updated_at',
-      [shift.id, shift.name.trim(), shift.startMinutes, shift.endMinutes, mask,
-        shift.isActive ? 1 : 0, now, now],
+      [
+        shift.id,
+        shift.name.trim(),
+        shift.startMinutes,
+        shift.endMinutes,
+        mask,
+        shift.isActive ? 1 : 0,
+        now,
+        now
+      ],
     );
     notifyChanged();
   }

@@ -14,7 +14,12 @@ void main() {
     repository = LocalTeachingActivityRepository(database);
     await database.connection.runInsert(
       'INSERT INTO subjects(id,name,created_at,updated_at) VALUES(?,?,?,?)',
-      ['subject-1', 'Matemática', start.toIso8601String(), start.toIso8601String()],
+      [
+        'subject-1',
+        'Matemática',
+        start.toIso8601String(),
+        start.toIso8601String()
+      ],
     );
     await database.connection.runInsert(
       'INSERT INTO student_groups(id,name,created_at,updated_at) VALUES(?,?,?,?)',
@@ -32,27 +37,30 @@ void main() {
   });
 
   TeachingActivity activity(String id) => TeachingActivity(
-    id: id,
-    plannedStart: start,
-    subjectId: 'subject-1',
-    groupId: 'group-1',
-    activityTypeId: 'type-1',
-    status: ActivityStatus.inProgress,
-    createdAt: start,
-    updatedAt: start,
-  );
+        id: id,
+        plannedStart: start,
+        subjectId: 'subject-1',
+        groupId: 'group-1',
+        activityTypeId: 'type-1',
+        status: ActivityStatus.inProgress,
+        createdAt: start,
+        updatedAt: start,
+      );
 
-  ActivityEvidence evidence(String activityId, DateTime confirmedAt, {
+  ActivityEvidence evidence(
+    String activityId,
+    DateTime confirmedAt, {
     double latitude = 20,
-  }) => ActivityEvidence(
-    id: 'evidence-$activityId',
-    activityId: activityId,
-    confirmedAt: confirmedAt,
-    latitude: latitude,
-    longitude: -75,
-    locationCapturedAt: confirmedAt,
-    confirmationType: ConfirmationType.late,
-  );
+  }) =>
+      ActivityEvidence(
+        id: 'evidence-$activityId',
+        activityId: activityId,
+        confirmedAt: confirmedAt,
+        latitude: latitude,
+        longitude: -75,
+        locationCapturedAt: confirmedAt,
+        confirmationType: ConfirmationType.late,
+      );
 
   test('confirmation exactly at three hours is classified on time', () async {
     await repository.create(activity('on-time'));
@@ -89,7 +97,8 @@ void main() {
     );
   });
 
-  test('expiry changes status to awaiting confirmation, never notExecuted', () async {
+  test('expiry changes status to awaiting confirmation, never notExecuted',
+      () async {
     await repository.create(activity('expired'));
     final changed = await repository.refreshExpiredUnconfirmed(
       now: start.add(const Duration(hours: 3, seconds: 1)),
@@ -116,7 +125,8 @@ void main() {
     await expectLater(
       repository.recordConfirmation(
         activity('rollback'),
-        evidence('rollback', start.add(const Duration(hours: 1)), latitude: 120),
+        evidence('rollback', start.add(const Duration(hours: 1)),
+            latitude: 120),
       ),
       throwsA(anything),
     );

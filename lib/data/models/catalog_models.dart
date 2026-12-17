@@ -1,5 +1,6 @@
 class Subject {
-  const Subject({required this.id, required this.name, this.code, this.isActive = true});
+  const Subject(
+      {required this.id, required this.name, this.code, this.isActive = true});
   final String id;
   final String name;
   final String? code;
@@ -7,7 +8,11 @@ class Subject {
 }
 
 class StudentGroup {
-  const StudentGroup({required this.id, required this.name, this.description, this.isActive = true});
+  const StudentGroup(
+      {required this.id,
+      required this.name,
+      this.description,
+      this.isActive = true});
   final String id;
   final String name;
   final String? description;
@@ -15,7 +20,11 @@ class StudentGroup {
 }
 
 class ActivityType {
-  const ActivityType({required this.id, required this.name, this.description, this.isActive = true});
+  const ActivityType(
+      {required this.id,
+      required this.name,
+      this.description,
+      this.isActive = true});
   final String id;
   final String name;
   final String? description;
@@ -35,6 +44,7 @@ class TeachingShift {
   final String name;
   final int startMinutes;
   final int endMinutes;
+
   /// Días según DateTime.weekday: lunes=1 ... domingo=7.
   final Set<int> weekdays;
   final bool isActive;
