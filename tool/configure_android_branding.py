@@ -44,10 +44,10 @@ text = manifest.read_text(encoding="utf-8")
 text = re.sub(r'android:label="[^"]+"', 'android:label="DocenTrack"', text, count=1)
 text = re.sub(r'android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher"', text)
 permission = (
-    '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n'
-    '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n'
-    '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n'
-    '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\\n'
+    '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n'
+    '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+    '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
+    '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n'
 )
 if "android.permission.ACCESS_FINE_LOCATION" not in text:
     text = text.replace("    <application", permission + "    <application", 1)
@@ -72,13 +72,13 @@ if gradle.exists():
     if "isCoreLibraryDesugaringEnabled" not in gradle_text:
         gradle_text = gradle_text.replace(
             "compileOptions {",
-            "compileOptions {\\n        isCoreLibraryDesugaringEnabled = true",
+            "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
             1,
         )
     if "coreLibraryDesugaring(" not in gradle_text:
         gradle_text = gradle_text.replace(
             "dependencies {",
-            'dependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
+            'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
             1,
         )
     gradle.write_text(gradle_text, encoding="utf-8")
