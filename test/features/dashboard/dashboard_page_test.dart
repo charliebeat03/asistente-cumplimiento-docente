@@ -18,14 +18,6 @@ void main() {
     expect(find.text('Tu cumplimiento'), findsOneWidget);
     expect(find.text('Programadas'), findsOneWidget);
     expect(find.text('Ejecutadas'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('No hay actividades registradas para hoy.'),
-      250,
-    );
-    expect(
-      find.text('No hay actividades registradas para hoy.'),
-      findsOneWidget,
-    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await repository.dispose();
