@@ -1,0 +1,135 @@
+import 'package:docentrack/core/database/app_database.dart';
+import 'package:docentrack/core/domain/activity_status.dart';
+import 'package:docentrack/data/models/activity_models.dart';
+import 'package:docentrack/data/repositories/teaching_activity_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase database;
+  late LocalTeachingActivityRepository repository;
+  final start = DateTime.utc(2026, 12, 16, 8);
+
+  setUp(() async {
+    database = await AppDatabase.inMemory();
+    repository = LocalTeachingActivityRepository(database);
+    await database.connection.runInsert(
+      'INSERT INTO subjects(id,name,created_at,updated_at) VALUES(?,?,?,?)',
+      ['subject-1', 'Matemática', start.toIso8601String(), start.toIso8601String()],
+    );
+    await database.connection.runInsert(
+      'INSERT INTO student_groups(id,name,created_at,updated_at) VALUES(?,?,?,?)',
+      ['group-1', '10mo A', start.toIso8601String(), start.toIso8601String()],
+    );
+    await database.connection.runInsert(
+      'INSERT INTO activity_types(id,name,created_at,updated_at) VALUES(?,?,?,?)',
+      ['type-1', 'Clase', start.toIso8601String(), start.toIso8601String()],
+    );
+  });
+
+  tearDown(() async {
+    await repository.dispose();
+    await database.close();
+  });
+
+  TeachingActivity activity(String id) => TeachingActivity(
+    id: id,
+    plannedStart: start,
+    subjectId: 'subject-1',
+    groupId: 'group-1',
+    activityTypeId: 'type-1',
+    status: ActivityStatus.inProgress,
+    createdAt: start,
+    updatedAt: start,
+  );
+
+  ActivityEvidence evidence(String activityId, DateTime confirmedAt, {
+    double latitude = 20,
+  }) => ActivityEvidence(
+    id: 'evidence-$activityId',
+    activityId: activityId,
+    confirmedAt: confirmedAt,
+    latitude: latitude,
+    longitude: -75,
+    locationCapturedAt: confirmedAt,
+    confirmationType: ConfirmationType.late,
+  );
+
+  test('confirmation exactly at three hours is classified on time', () async {
+    await repository.create(activity('on-time'));
+    await repository.recordConfirmation(
+      activity('on-time'),
+      evidence('on-time', start.add(const Duration(hours: 3))),
+    );
+
+    expect(
+      (await repository.getById('on-time'))?.status,
+      ActivityStatus.completedOnTime,
+    );
+    final evidenceRows = await database.connection.runSelect(
+      'SELECT confirmation_type FROM activity_evidences WHERE activity_id=?',
+      ['on-time'],
+    );
+    expect(evidenceRows.single['confirmation_type'], 'onTime');
+  });
+
+  test('confirmation after three hours is classified late', () async {
+    await repository.create(activity('late'));
+    await repository.recordConfirmation(
+      activity('late'),
+      evidence('late', start.add(const Duration(hours: 3, seconds: 1))),
+    );
+
+    expect(
+      (await repository.getById('late'))?.status,
+      ActivityStatus.completedLate,
+    );
+  });
+
+  test('expiry changes status to awaiting confirmation, never notExecuted', () async {
+    await repository.create(activity('expired'));
+    final changed = await repository.refreshExpiredUnconfirmed(
+      now: start.add(const Duration(hours: 3, seconds: 1)),
+    );
+
+    expect(changed, 1);
+    expect(
+      (await repository.getById('expired'))?.status,
+      ActivityStatus.awaitingOnTimeConfirmation,
+    );
+    final events = await database.connection.runSelect(
+      'SELECT new_status,source FROM activity_status_events WHERE activity_id=? '
+      'ORDER BY occurred_at',
+      ['expired'],
+    );
+    expect(events.last['new_status'], 'awaitingOnTimeConfirmation');
+    expect(events.last['source'], 'system');
+    expect(events.any((row) => row['new_status'] == 'notExecuted'), isFalse);
+  });
+
+  test('failed evidence insertion rolls back the status transition', () async {
+    await repository.create(activity('rollback'));
+
+    await expectLater(
+      repository.recordConfirmation(
+        activity('rollback'),
+        evidence('rollback', start.add(const Duration(hours: 1)), latitude: 120),
+      ),
+      throwsA(anything),
+    );
+
+    expect(
+      (await repository.getById('rollback'))?.status,
+      ActivityStatus.inProgress,
+    );
+    final evidenceRows = await database.connection.runSelect(
+      'SELECT id FROM activity_evidences WHERE activity_id=?',
+      ['rollback'],
+    );
+    expect(evidenceRows, isEmpty);
+    final events = await database.connection.runSelect(
+      'SELECT id FROM activity_status_events WHERE activity_id=?',
+      ['rollback'],
+    );
+    expect(events, hasLength(1));
+  });
+}
