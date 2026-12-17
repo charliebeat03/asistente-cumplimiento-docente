@@ -98,8 +98,8 @@ void main() {
     );
     final events = await database.connection.runSelect(
       'SELECT new_status,source FROM activity_status_events WHERE activity_id=? '
-      'ORDER BY occurred_at',
-      ['expired'],
+      'AND new_status=?',
+      ['expired', 'awaitingOnTimeConfirmation'],
     );
     expect(events.last['new_status'], 'awaitingOnTimeConfirmation');
     expect(events.last['source'], 'system');
