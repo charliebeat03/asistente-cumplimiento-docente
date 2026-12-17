@@ -102,7 +102,14 @@ class _DocenTrackAppState extends State<DocenTrackApp>
           ),
           StatisticsPage(repository: services.activities),
           CatalogsPage(store: services.catalogs),
-          HistoryPage(repository: services.activities),
+          HistoryPage(
+            repository: services.activities,
+            database: services.database,
+            onImportComplete: () {
+              services.activities.notifyExternalChanges();
+              services.catalogs.refreshAfterExternalImport();
+            },
+          ),
         ],
       );
 }
