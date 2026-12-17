@@ -59,7 +59,10 @@ void main() {
     final database = await AppDatabase.inMemory();
     final repository = LocalTeachingActivityRepository(database);
     await tester.pumpWidget(MaterialApp(
-      home: SchedulePage(repository: repository),
+      home: SchedulePage(
+        repository: repository,
+        notifications: LocalNotificationService(),
+      ),
     ));
     await tester.pumpAndSettle();
 
