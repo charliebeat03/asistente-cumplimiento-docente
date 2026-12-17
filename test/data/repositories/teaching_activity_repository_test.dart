@@ -70,6 +70,10 @@ void main() {
       ['on-time'],
     );
     expect(evidenceRows.single['confirmation_type'], 'onTime');
+    final evidenceItems = await repository.getEvidence('on-time');
+    expect(evidenceItems.single.confirmationType, ConfirmationType.onTime);
+    final history = await repository.watchHistory('on-time').first;
+    expect(history.last.newStatus, ActivityStatus.completedOnTime);
   });
 
   test('confirmation after three hours is classified late', () async {
