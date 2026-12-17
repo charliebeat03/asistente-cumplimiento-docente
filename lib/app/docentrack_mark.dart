@@ -82,7 +82,7 @@ class _DocenTrackMarkPainter extends CustomPainter {
 }
 
 /// AppBar de marca consistente en todos los módulos principales.
-AppBar docenTrackAppBar(String section, {List<Widget>? actions}) => AppBar(
+AppBar docenTrackAppBar(String section, {List<Widget>? actions, PreferredSizeWidget? bottom}) => AppBar(
       leadingWidth: 58,
       leading: const Padding(
         padding: EdgeInsets.only(left: 12, top: 7, bottom: 7),
@@ -103,4 +103,5 @@ AppBar docenTrackAppBar(String section, {List<Widget>? actions}) => AppBar(
         ],
       ),
       actions: actions,
+      bottom: bottom,
     );
