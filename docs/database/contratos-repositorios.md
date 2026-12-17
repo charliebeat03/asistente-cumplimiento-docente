@@ -1,6 +1,6 @@
 # Contratos compartidos de datos para DocenTrack
 
-**Estado: implementación inicial en la rama `feat/ivan-persistence`; pendiente de revisión y aprobación de Carlos.**
+**Estado: implementado e integrado en `main` mediante PR #7 y conectado a la UI mediante PR #8.**
 
 ## Reglas comunes
 - Persistencia local como única fuente de verdad; funciones esenciales offline.
@@ -24,14 +24,15 @@ En `lib/data/repositories/catalog_repository.dart`:
   `save`, `setActive`.
 - `GroupRepository` / `LocalGroupRepository`: mismas operaciones.
 - `ActivityTypeRepository` / `LocalActivityTypeRepository`:
-  `watchAll`, `save`, `setActive`.
+  `watchAll`, `getById`, `save`, `setActive`.
 - `TeachingShiftRepository` / `LocalTeachingShiftRepository`:
   `watchAll`, `save`, `setActive`.
 
 En `lib/data/repositories/teaching_activity_repository.dart`:
 - `watchRange(from, to)`, `getById(id)`, `create(activity)`,
   `update(activity)`, `cancel(id, reason)`,
-  `recordConfirmation(activity, evidence)` y
+  `recordConfirmation(activity, evidence)`,
+  `recordReportedOutcome(id, wasExecuted, reportedAt, reason)`,
   `refreshExpiredUnconfirmed(now)`, `watchHistory(activityId)` y
   `getEvidence(activityId)`.
 
@@ -47,17 +48,14 @@ En `lib/data/repositories/teaching_activity_repository.dart`:
   `awaitingOnTimeConfirmation`, nunca a `notExecuted`.
 
 ## Adaptación de módulos
-Nelson expone el puerto de UI `CatalogsStore` en su módulo. La conversión
-entre sus modelos de presentación y estos modelos de dominio debe realizarse
-en el punto de composición/adaptación de Carlos, no dentro de las pantallas ni
-de los repositorios de persistencia. Jorge consume el repositorio de
-actividades para calendario y dashboard. Ninguno debe crear almacenamiento
-paralelo.
+Nelson expone el puerto de UI `CatalogsStore` en su módulo. El adaptador
+`SqliteCatalogsStore` implementa ese puerto mediante los cuatro repositorios
+SQLite; no se crea almacenamiento paralelo. Dashboard y Calendario consumen
+`TeachingActivityRepository` desde la composición raíz en `lib/app/app.dart`.
 
-## Pendiente de integración
-- Revisión y aprobación de Carlos.
-- Adaptador de composición entre `CatalogsStore` y los cuatro repositorios.
-- Conexión de dashboard/calendario al repositorio de actividades.
-- Decidir y probar el ciclo de invocación de `refreshExpiredUnconfirmed` al
-  iniciar/reanudar la aplicación.
-- Ejecutar CI y pruebas en emulador/dispositivo antes de integrar.
+## Estado y pendientes
+- PR #8 integró navegación, catálogos, adaptador SQLite y conexión de Dashboard/Calendario.
+- `refreshExpiredUnconfirmed` se ejecuta al iniciar y reanudar la aplicación.
+- `recordReportedOutcome` guarda resultado y evento de historial en una transacción.
+- Pendiente: UI para crear/editar actividades, pantalla de historial completa y captura de evidencia GPS/foto.
+- Pendiente prueba funcional en emulador/dispositivo Android.
