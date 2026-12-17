@@ -21,18 +21,24 @@ class DashboardPage extends StatelessWidget {
         stream: repository.watchRange(from, to),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudo cargar el resumen.'));
+            return const Center(
+              child: Text('No se pudo cargar el resumen.'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final activities = snapshot.data!;
-          final scheduled = activities.where((a) =>
-              a.status == ActivityStatus.scheduled ||
-              a.status == ActivityStatus.upcoming).length;
-          final completed = activities.where((a) =>
-              a.status == ActivityStatus.completedOnTime ||
-              a.status == ActivityStatus.completedLate).length;
+          final scheduled = activities
+              .where((a) =>
+                  a.status == ActivityStatus.scheduled ||
+                  a.status == ActivityStatus.upcoming)
+              .length;
+          final completed = activities
+              .where((a) =>
+                  a.status == ActivityStatus.completedOnTime ||
+                  a.status == ActivityStatus.completedLate)
+              .length;
           final inProgress = activities
               .where((a) => a.status == ActivityStatus.inProgress)
               .length;
@@ -53,13 +59,17 @@ class DashboardPage extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.calendar_month, size: 32),
-                  title: Text(activities.length.toString() + ' actividades hoy'),
+                  title: Text(
+                    activities.length.toString() + ' actividades hoy',
+                  ),
                   subtitle: const Text('Datos guardados localmente'),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Tu cumplimiento',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text(
+                'Tu cumplimiento',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 12),
               GridView.count(
                 crossAxisCount: 2,
@@ -76,14 +86,18 @@ class DashboardPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const Text('Actividades de hoy',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text(
+                'Actividades de hoy',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               if (activities.isEmpty)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Text('No hay actividades registradas para hoy.'),
+                    child: Text(
+                      'No hay actividades registradas para hoy.',
+                    ),
                   ),
                 )
               else
@@ -97,12 +111,16 @@ class DashboardPage extends StatelessWidget {
   }
 
   static String _dateLabel(DateTime date) =>
-      date.day.toString().padLeft(2, '0') + '/' +
-      date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
 }
 
 class _MetricCard extends StatelessWidget {
   const _MetricCard({required this.title, required this.count});
+
   final String title;
   final int count;
 
@@ -114,8 +132,10 @@ class _MetricCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(count.toString(),
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                count.toString(),
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               Text(title),
             ],
           ),
@@ -125,6 +145,7 @@ class _MetricCard extends StatelessWidget {
 
 class _ActivityTile extends StatelessWidget {
   const _ActivityTile({required this.activity});
+
   final TeachingActivity activity;
 
   @override
@@ -133,15 +154,20 @@ class _ActivityTile extends StatelessWidget {
           leading: const Icon(Icons.event_note_outlined),
           title: Text('Actividad · ' + activity.subjectId),
           subtitle: Text(
-            _timeLabel(activity.plannedStart) + ' · Grupo ' + activity.groupId,
+            _timeLabel(activity.plannedStart) +
+                ' · Grupo ' +
+                activity.groupId,
           ),
-          trailing: Text(activity.status.label,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.labelSmall),
+          trailing: Text(
+            activity.status.label,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ),
       );
 
   static String _timeLabel(DateTime date) =>
-      date.hour.toString().padLeft(2, '0') + ':' +
+      date.hour.toString().padLeft(2, '0') +
+      ':' +
       date.minute.toString().padLeft(2, '0');
 }

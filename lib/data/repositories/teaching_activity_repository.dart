@@ -258,9 +258,10 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
         existing.status,
         next,
         instant,
-        reason ?? (wasExecuted
-            ? 'El profesor declaró que la actividad se ejecutó.'
-            : 'El profesor declaró que la actividad no se ejecutó.'),
+        reason ??
+            (wasExecuted
+                ? 'El profesor declaró que la actividad se ejecutó.'
+                : 'El profesor declaró que la actividad no se ejecutó.'),
         StatusEventSource.user,
       );
     });

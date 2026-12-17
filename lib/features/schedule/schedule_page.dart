@@ -37,16 +37,22 @@ class _SchedulePageState extends State<SchedulePage> {
         stream: widget.repository.watchRange(from, to),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudo cargar el calendario.'));
+            return const Center(
+              child: Text('No se pudo cargar el calendario.'),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final all = snapshot.data!;
-          final selected = all.where((activity) =>
-              activity.plannedStart.year == _selected.year &&
-              activity.plannedStart.month == _selected.month &&
-              activity.plannedStart.day == _selected.day).toList();
+          final selected = all
+              .where(
+                (activity) =>
+                    activity.plannedStart.year == _selected.year &&
+                    activity.plannedStart.month == _selected.month &&
+                    activity.plannedStart.day == _selected.day,
+              )
+              .toList();
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -63,9 +69,11 @@ class _SchedulePageState extends State<SchedulePage> {
                             icon: const Icon(Icons.chevron_left),
                           ),
                           Expanded(
-                            child: Text(_monthLabel(_month),
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.titleMedium),
+                            child: Text(
+                              _monthLabel(_month),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Mes siguiente',
@@ -90,11 +98,15 @@ class _SchedulePageState extends State<SchedulePage> {
                       _CalendarGrid(
                         month: _month,
                         selected: _selected,
-                        activityDays: all.map((a) => DateTime(
-                          a.plannedStart.year,
-                          a.plannedStart.month,
-                          a.plannedStart.day,
-                        )).toSet(),
+                        activityDays: all
+                            .map(
+                              (activity) => DateTime(
+                                activity.plannedStart.year,
+                                activity.plannedStart.month,
+                                activity.plannedStart.day,
+                              ),
+                            )
+                            .toSet(),
                         onSelect: (day) => setState(() => _selected = day),
                       ),
                     ],
@@ -102,14 +114,18 @@ class _SchedulePageState extends State<SchedulePage> {
                 ),
               ),
               const SizedBox(height: 18),
-              Text('Actividades del ' + _dateLabel(_selected),
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Actividades del ' + _dateLabel(_selected),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
               if (selected.isEmpty)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Text('No hay actividades registradas para este día.'),
+                    child: Text(
+                      'No hay actividades registradas para este día.',
+                    ),
                   ),
                 )
               else
@@ -158,12 +174,16 @@ class _SchedulePageState extends State<SchedulePage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Declaración guardada en el historial.')),
+        const SnackBar(
+          content: Text('Declaración guardada en el historial.'),
+        ),
       );
     } on Exception catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: ' + error.toString())),
+        SnackBar(
+          content: Text('No se pudo guardar: ' + error.toString()),
+        ),
       );
     }
   }
@@ -179,19 +199,36 @@ class _SchedulePageState extends State<SchedulePage> {
 
   String _monthLabel(DateTime date) {
     const names = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
     return names[date.month - 1] + ' ' + date.year.toString();
   }
 
   String _dateLabel(DateTime date) =>
-      date.day.toString().padLeft(2, '0') + '/' +
-      date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
 }
 
 class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({required this.activity, required this.onReport});
+  const _ActivityCard({
+    required this.activity,
+    required this.onReport,
+  });
+
   final TeachingActivity activity;
   final VoidCallback onReport;
 
@@ -206,9 +243,13 @@ class _ActivityCard extends StatelessWidget {
         leading: const Icon(Icons.event_note_outlined),
         title: Text('Asignatura: ' + activity.subjectId),
         subtitle: Text(
-          activity.plannedStart.hour.toString().padLeft(2, '0') + ':' +
-          activity.plannedStart.minute.toString().padLeft(2, '0') +
-          ' · Grupo: ' + activity.groupId + ' · ' + activity.status.label,
+          activity.plannedStart.hour.toString().padLeft(2, '0') +
+              ':' +
+              activity.plannedStart.minute.toString().padLeft(2, '0') +
+              ' · Grupo: ' +
+              activity.groupId +
+              ' · ' +
+              activity.status.label,
         ),
         trailing: terminal
             ? const Icon(Icons.verified_outlined)
@@ -252,10 +293,13 @@ class _CalendarGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final number = index - offset + 1;
-        if (number < 1 || number > count) return const SizedBox.shrink();
+        if (number < 1 || number > count) {
+          return const SizedBox.shrink();
+        }
         final date = DateTime(month.year, month.month, number);
         final active = date.year == selected.year &&
-            date.month == selected.month && date.day == selected.day;
+            date.month == selected.month &&
+            date.day == selected.day;
         final hasActivities = activityDays.contains(date);
         return Semantics(
           button: true,
@@ -273,17 +317,21 @@ class _CalendarGrid extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(number.toString(),
-                      style: TextStyle(
-                        color: active ? colors.onPrimary : colors.onSurface,
-                        fontWeight: active ? FontWeight.bold : FontWeight.normal,
-                      )),
+                  Text(
+                    number.toString(),
+                    style: TextStyle(
+                      color: active ? colors.onPrimary : colors.onSurface,
+                      fontWeight:
+                          active ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
                   if (hasActivities)
                     Container(
                       width: 4,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: active ? colors.onPrimary : colors.secondary,
+                        color:
+                            active ? colors.onPrimary : colors.secondary,
                         shape: BoxShape.circle,
                       ),
                     ),
