@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../core/database/app_database.dart';
+import '../core/domain/activity_status.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/teaching_activity_repository.dart';
 import '../features/catalogs/catalogs_page.dart';
 import '../features/catalogs/data/sqlite_catalogs_store.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/history/history_page.dart';
+import '../features/notifications/local_notification_service.dart';
 import '../features/schedule/schedule_page.dart';
 import '../features/statistics/statistics_page.dart';
 import 'app_shell.dart';
@@ -39,6 +41,8 @@ class _DocenTrackAppState extends State<DocenTrackApp>
     final types = LocalActivityTypeRepository(database);
     final shifts = LocalTeachingShiftRepository(database);
     final activities = LocalTeachingActivityRepository(database);
+    final notifications = LocalNotificationService();
+    await notifications.initialize();
     final catalogs = SqliteCatalogsStore(
       subjects: subjects,
       groups: groups,
@@ -46,10 +50,22 @@ class _DocenTrackAppState extends State<DocenTrackApp>
       shifts: shifts,
     );
     await activities.refreshExpiredUnconfirmed();
+    final existing = await activities
+        .watchRange(DateTime(2000), DateTime(2100))
+        .first;
+    for (final activity in existing) {
+      if (activity.status != ActivityStatus.completedOnTime &&
+          activity.status != ActivityStatus.completedLate &&
+          activity.status != ActivityStatus.notExecuted &&
+          activity.status != ActivityStatus.cancelled) {
+        await notifications.scheduleActivityReminder(activity);
+      }
+    }
     return _AppServices(
       database: database,
       activities: activities,
       catalogs: catalogs,
+      notifications: notifications,
     );
   }
 
@@ -95,10 +111,12 @@ class _DocenTrackAppState extends State<DocenTrackApp>
           DashboardPage(
             repository: services.activities,
             catalogs: services.catalogs,
+            notifications: services.notifications,
           ),
           SchedulePage(
             repository: services.activities,
             catalogs: services.catalogs,
+            notifications: services.notifications,
           ),
           StatisticsPage(repository: services.activities),
           CatalogsPage(store: services.catalogs),
@@ -119,11 +137,13 @@ class _AppServices {
     required this.database,
     required this.activities,
     required this.catalogs,
+    required this.notifications,
   });
 
   final AppDatabase database;
   final LocalTeachingActivityRepository activities;
   final SqliteCatalogsStore catalogs;
+  final LocalNotificationService notifications;
 }
 
 class _StartupLoading extends StatelessWidget {
