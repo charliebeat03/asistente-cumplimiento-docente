@@ -15,6 +15,8 @@ abstract interface class TeachingActivityRepository {
   Future<void> cancel(String id, {String? reason});
   Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);
   Future<int> refreshExpiredUnconfirmed({DateTime? now});
+  Stream<List<ActivityStatusEvent>> watchHistory(String activityId);
+  Future<List<ActivityEvidence>> getEvidence(String activityId);
 }
 
 /// Persistencia de actividades. Las transiciones de estado y su evento de
@@ -193,6 +195,56 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
     });
     _changes.add(null);
     return rows.length;
+  }
+
+
+  @override
+  Stream<List<ActivityStatusEvent>> watchHistory(String activityId) async* {
+    yield await _loadHistory(activityId);
+    yield* _changes.stream.asyncMap((_) => _loadHistory(activityId));
+  }
+
+  Future<List<ActivityStatusEvent>> _loadHistory(String activityId) async {
+    final rows = await _database.connection.runSelect(
+      'SELECT id,activity_id,previous_status,new_status,occurred_at,reason,source '
+      'FROM activity_status_events WHERE activity_id=? ORDER BY occurred_at,id',
+      [activityId],
+    );
+    return rows.map((row) => ActivityStatusEvent(
+      id: row['id']! as String,
+      activityId: row['activity_id']! as String,
+      previousStatus: row['previous_status'] == null
+          ? null
+          : ActivityStatus.values.byName(row['previous_status']! as String),
+      newStatus: ActivityStatus.values.byName(row['new_status']! as String),
+      occurredAt: _date(row['occurred_at']),
+      reason: row['reason'] as String?,
+      source: StatusEventSource.values.byName(row['source']! as String),
+    )).toList(growable: false);
+  }
+
+  @override
+  Future<List<ActivityEvidence>> getEvidence(String activityId) async {
+    final rows = await _database.connection.runSelect(
+      'SELECT id,activity_id,confirmed_at,latitude,longitude,accuracy_meters,'
+      'location_captured_at,photo_path,notes,confirmation_type '
+      'FROM activity_evidences WHERE activity_id=? ORDER BY confirmed_at,id',
+      [activityId],
+    );
+    return rows.map((row) => ActivityEvidence(
+      id: row['id']! as String,
+      activityId: row['activity_id']! as String,
+      confirmedAt: _date(row['confirmed_at']),
+      latitude: (row['latitude']! as num).toDouble(),
+      longitude: (row['longitude']! as num).toDouble(),
+      accuracyMeters: (row['accuracy_meters'] as num?)?.toDouble(),
+      locationCapturedAt: _date(row['location_captured_at']),
+      photoPath: row['photo_path'] as String?,
+      notes: row['notes'] as String?,
+      confirmationType: ConfirmationType.values.byName(
+        row['confirmation_type']! as String,
+      ),
+    )).toList(growable: false);
   }
 
   Future<void> _insertEvent(
