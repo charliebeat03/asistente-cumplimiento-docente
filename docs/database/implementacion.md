@@ -32,6 +32,9 @@ invocar `recordConfirmation` con fecha/hora real, coordenadas, precisión y
 ruta local opcional de foto. El repositorio clasifica la confirmación y guarda
 evidencia + estado + evento de historial en una transacción.
 
+El historial se consulta con `watchHistory(activityId)` y las evidencias
+con `getEvidence(activityId)`.
+
 El proceso de vencimiento debe invocar
 `refreshExpiredUnconfirmed(now: DateTime.now())` al iniciar/reanudar la app
 y antes de presentar estados derivados. La falta de evidencia produce
