@@ -12,7 +12,8 @@ abstract interface class TeachingActivityRepository {
   Future<String> create(TeachingActivity activity);
   Future<void> update(TeachingActivity activity);
   Future<void> cancel(String id, {String? reason});
-  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);\n  Future<int> refreshExpiredUnconfirmed({DateTime? now});
+  Future<void> recordConfirmation(TeachingActivity activity, ActivityEvidence evidence);
+  Future<int> refreshExpiredUnconfirmed({DateTime? now});
 }
 
 /// Persistencia de actividades. Las transiciones de estado y su evento de
