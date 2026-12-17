@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
+
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
@@ -12,7 +14,7 @@ class HistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Historial')),
+        appBar: docenTrackAppBar('Historial'),
         body: StreamBuilder<List<TeachingActivity>>(
           stream: repository.watchRange(
             DateTime(2000),
