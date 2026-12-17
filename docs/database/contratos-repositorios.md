@@ -1,78 +1,62 @@
 # Contratos compartidos de datos para DocenTrack
 
-**Estado: propuesta para revisión de Iván David y aprobación de Carlos.** Iván valida y concreta la implementación SQLite/Drift. Las firmas son conceptuales, no código compilable obligatorio.
+**Estado: implementación inicial en la rama `feat/ivan-persistence`; pendiente de revisión y aprobación de Carlos.**
 
 ## Reglas comunes
-- Persistencia local como única fuente de verdad.
-- Las pantallas no acceden directamente a SQLite ni a tablas Drift.
-- Repositorios asíncronos exponen tipos de dominio, no filas de base de datos.
-- IDs estables, timestamps completos y claves foráneas.
-- Cambios de afectación e historial deben ser transaccionales.
-- No eliminar evidencias ni historial accidentalmente.
-- Ningún flujo esencial requiere Internet.
+- Persistencia local como única fuente de verdad; funciones esenciales offline.
+- Las pantallas no acceden directamente a SQLite ni a Drift.
+- Los repositorios exponen modelos Dart de dominio, nunca filas SQL.
+- IDs estables, timestamps ISO-8601 UTC y claves foráneas.
+- Cambios de actividad e historial deben ser transaccionales.
+- Evidencias e historial no se borran en cascada.
 
-## Entidades mínimas
-- **Subject:** id, name obligatorio, code opcional, isActive.
-- **StudentGroup:** id, name obligatorio, description opcional, isActive.
-- **ActivityType:** id, name obligatorio, description opcional, isActive.
-- **TeachingShift:** id, name, startTime, endTime, weekdays, isActive.
-- **TeachingActivity:** id, plannedStart, plannedEnd opcional, subjectId, groupId, activityTypeId, shiftId opcional, description opcional, status, createdAt, updatedAt.
-- **ActivityEvidence:** id, activityId, confirmedAt, latitude, longitude, accuracyMeters, locationCapturedAt, photoPath opcional, notes opcional, clasificación de confirmación.
-- **ActivityStatusEvent:** id, activityId, previousStatus, newStatus, occurredAt, reason opcional, source user/system.
+## Modelos
+- `Subject`, `StudentGroup`, `ActivityType`, `TeachingShift` en
+  `lib/data/models/catalog_models.dart`.
+- `TeachingActivity`, `ActivityEvidence`, `ActivityStatusEvent` en
+  `lib/data/models/activity_models.dart`.
+- El estado usa el enum compartido `ActivityStatus` de
+  `lib/core/domain/activity_status.dart`; no se define un enum paralelo.
 
-## Repositorios propuestos
-Firmas conceptuales para orientar la implementación:
+## Repositorios implementados
+En `lib/data/repositories/catalog_repository.dart`:
+- `SubjectRepository` / `LocalSubjectRepository`: `watchAll`, `getById`,
+  `save`, `setActive`.
+- `GroupRepository` / `LocalGroupRepository`: mismas operaciones.
+- `ActivityTypeRepository` / `LocalActivityTypeRepository`:
+  `watchAll`, `save`, `setActive`.
+- `TeachingShiftRepository` / `LocalTeachingShiftRepository`:
+  `watchAll`, `save`, `setActive`.
 
-```dart
-abstract interface class SubjectRepository {
-  Stream<List<Subject>> watchAll({bool includeInactive = false});
-  Future<Subject?> getById(String id);
-  Future<void> save(Subject subject);
-  Future<void> setActive(String id, bool isActive);
-}
+En `lib/data/repositories/teaching_activity_repository.dart`:
+- `watchRange(from, to)`, `getById(id)`, `create(activity)`,
+  `update(activity)`, `cancel(id, reason)`,
+  `recordConfirmation(activity, evidence)` y
+  `refreshExpiredUnconfirmed(now)`.
 
-abstract interface class GroupRepository {
-  Stream<List<StudentGroup>> watchAll({bool includeInactive = false});
-  Future<StudentGroup?> getById(String id);
-  Future<void> save(StudentGroup group);
-  Future<void> setActive(String id, bool isActive);
-}
+## Persistencia y transacciones
+- `AppDatabase.open()` abre `docentrack.sqlite` en el directorio privado de
+  la aplicación y ejecuta la migración necesaria.
+- `AppDatabase.inMemory()` permite pruebas aisladas.
+- `recordConfirmation` calcula la clasificación con
+  `ConfirmationPolicy`; no confía en la clasificación suministrada por la UI.
+- La evidencia, el estado final y el evento de historial se escriben
+  atómicamente.
+- `refreshExpiredUnconfirmed` registra transiciones automáticas a
+  `awaitingOnTimeConfirmation`, nunca a `notExecuted`.
 
-abstract interface class ActivityTypeRepository {
-  Stream<List<ActivityType>> watchAll({bool includeInactive = false});
-  Future<void> save(ActivityType type);
-  Future<void> setActive(String id, bool isActive);
-}
+## Adaptación de módulos
+Nelson expone el puerto de UI `CatalogsStore` en su módulo. La conversión
+entre sus modelos de presentación y estos modelos de dominio debe realizarse
+en el punto de composición/adaptación de Carlos, no dentro de las pantallas ni
+de los repositorios de persistencia. Jorge consume el repositorio de
+actividades para calendario y dashboard. Ninguno debe crear almacenamiento
+paralelo.
 
-abstract interface class TeachingShiftRepository {
-  Stream<List<TeachingShift>> watchAll({bool includeInactive = false});
-  Future<void> save(TeachingShift shift);
-  Future<void> setActive(String id, bool isActive);
-}
-
-abstract interface class TeachingActivityRepository {
-  Stream<List<TeachingActivity>> watchRange(DateTime from, DateTime to);
-  Future<TeachingActivity?> getById(String id);
-  Future<String> create(TeachingActivity activity);
-  Future<void> update(TeachingActivity activity);
-  Future<void> cancel(String id, {String? reason});
-  Future<void> recordConfirmation(
-      TeachingActivity activity, ActivityEvidence evidence);
-}
-```
-
-## Dependencias por integrante
-- **Iván:** valida contratos, define modelos Dart definitivos, esquema Drift, migraciones, repositorios, transacciones y pruebas.
-- **Nelson:** implementa formularios de catálogos usando entidades y contratos acordados. No crea tablas ni repositorios alternativos.
-- **Jorge:** implementa dashboard/calendario con fixtures inicialmente. Luego conecta consultas confirmadas por Iván.
-- **Carlos:** integra servicios transversales, reglas, navegación y composición de dependencias.
-
-## Criterios de aceptación
-- Alta, edición y desactivación de catálogos.
-- Integridad referencial en afectaciones.
-- Consulta de actividades por rango.
-- Confirmación e historial guardados atómicamente.
-- Persistencia tras reinicio y migraciones probadas.
-- Vencimiento sin confirmación no genera estado No ejecutada.
-
-Iván debe responder con contratos aceptados, ajustes, tipos definitivos, estrategia de IDs, política temporal y consultas pendientes. Carlos aprueba el contrato compartido antes de conectar dependencias reales.
+## Pendiente de integración
+- Revisión y aprobación de Carlos.
+- Adaptador de composición entre `CatalogsStore` y los cuatro repositorios.
+- Conexión de dashboard/calendario al repositorio de actividades.
+- Decidir y probar el ciclo de invocación de `refreshExpiredUnconfirmed` al
+  iniciar/reanudar la aplicación.
+- Ejecutar CI y pruebas en emulador/dispositivo antes de integrar.
