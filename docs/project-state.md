@@ -3,7 +3,7 @@
 > Documento de continuidad. Distinguir trabajo realizado de trabajo planificado.
 
 ## Última actualización
-2026-12-15
+2026-12-17
 
 ## Identidad y decisiones
 - Aplicación: DocenTrack.
@@ -62,3 +62,14 @@
 - Iván debe validar contratos definitivos y estrategia de migraciones.
 - Definir UX cuando GPS no esté disponible o se deniegue permiso.
 - Definir transferencia offline entre profesores.
+
+
+## Trabajo de Iván en curso — PR #7
+- Rama: `feat/ivan-persistence`, actualizada por fast-forward desde `main` antes de implementar.
+- PR #7 abierto como borrador: https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/7
+- Añadida base SQLite mediante Drift, conexión en isolate de fondo y esquema versionado v1.
+- Añadidas entidades de catálogo/actividad/evidencia, repositorios locales y operaciones transaccionales.
+- Añadida clasificación de confirmación con `ConfirmationPolicy` y proceso de vencimiento a `awaitingOnTimeConfirmation`.
+- Añadidas pruebas unitarias/integración de base de datos; CI del PR está en cola al registrar esta actualización.
+- Pendiente: CI/análisis/formato, aprobación de contratos por Carlos, adaptador de `CatalogsStore`, conexión de UI de Nelson/Jorge y prueba en dispositivo.
+- No se ha integrado en `main`; no se afirma que las pruebas hayan pasado.
