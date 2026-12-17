@@ -1,0 +1,33 @@
+name: Format Iván persistence branch
+
+on:
+  push:
+    branches: [feat/ivan-persistence]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/ivan-persistence
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          cache: true
+      - run: flutter pub get
+      - name: Format Dart files
+        run: dart format lib test
+      - name: Commit formatting if needed
+        run: |
+          if ! git diff --quiet -- lib test; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib test
+            git commit -m "style: format persistence implementation"
+            git push origin HEAD:feat/ivan-persistence
+          fi
