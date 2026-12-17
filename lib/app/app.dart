@@ -6,10 +6,10 @@ import '../data/repositories/teaching_activity_repository.dart';
 import '../features/catalogs/catalogs_page.dart';
 import '../features/catalogs/data/sqlite_catalogs_store.dart';
 import '../features/dashboard/dashboard_page.dart';
+import '../features/history/history_page.dart';
 import '../features/schedule/schedule_page.dart';
 import 'app_shell.dart';
 import 'app_theme.dart';
-import 'module_placeholder.dart';
 
 /// Punto único de composición: una base SQLite y repositorios compartidos.
 class DocenTrackApp extends StatefulWidget {
@@ -94,15 +94,12 @@ class _DocenTrackAppState extends State<DocenTrackApp>
 
   Widget _buildShell(_AppServices services) => AppShell(
         pages: [
-          DashboardPage(repository: services.activities),
-          SchedulePage(repository: services.activities),
+          DashboardPage(
+              repository: services.activities, catalogs: services.catalogs),
+          SchedulePage(
+              repository: services.activities, catalogs: services.catalogs),
           CatalogsPage(store: services.catalogs),
-          const ModulePlaceholder(
-            icon: Icons.history,
-            title: 'Historial',
-            description:
-                'Consulta el historial de declaraciones y cambios de estado.',
-          ),
+          HistoryPage(repository: services.activities),
         ],
       );
 }

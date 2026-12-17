@@ -137,3 +137,11 @@ tiene Flutter/Dart, así que no hay ejecución local.
   decisión de Carlos/Iván antes de implementarlo.
 - Los IDs `local-<timestamp>` son provisionales y deben generarse en la capa de
   datos cuando exista la persistencia real.
+
+
+## 8. Integración real en la aplicación
+- El PR #6 original se cerró sin fusión directa porque su rama había divergido de `main`. El módulo de catálogos fue incorporado a la rama de integración final y fusionado mediante PR #8.
+- La pantalla de producción recibe `SqliteCatalogsStore`, que adapta `SubjectRepository`, `GroupRepository`, `ActivityTypeRepository` y `TeachingShiftRepository`.
+- `InMemoryCatalogsStore` queda como implementación de apoyo/pruebas; no es la fuente de datos de producción.
+- La composición de `DocenTrackApp` comparte una única instancia de `AppDatabase` entre catálogos y actividades.
+- Las pruebas del módulo se ejecutaron como parte del workflow de integración #49972653710 y pasaron.
