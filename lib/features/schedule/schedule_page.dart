@@ -4,9 +4,9 @@ import '../../app/docentrack_mark.dart';
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
-import '../catalogs/data/catalogs_store.dart';
-import '../activity/activity_form_page.dart';
 import '../activity/activity_evidence_page.dart';
+import '../activity/activity_form_page.dart';
+import '../catalogs/data/catalogs_store.dart';
 
 /// Calendario conectado al repositorio SQLite. Los cambios de resultado se
 /// registran explícitamente y quedan auditados en el historial.
@@ -145,6 +145,7 @@ class _SchedulePageState extends State<SchedulePage> {
                     activity: activity,
                     onReport: () => _reportOutcome(activity),
                     onEdit: widget.catalogs == null ? null : () => _editActivity(activity),
+                    onCancel: () => _cancelActivity(activity),
                   ),
             ],
           );
@@ -165,6 +166,52 @@ class _SchedulePageState extends State<SchedulePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _cancelActivity(TeachingActivity activity) async {
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancelar actividad'),
+        content: TextField(
+          controller: reasonController,
+          maxLength: 240,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            labelText: 'Motivo (opcional)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, reasonController.text.trim()),
+            child: const Text('Confirmar cancelación'),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || !mounted) return;
+    try {
+      await widget.repository.cancel(
+        activity.id,
+        reason: reason.isEmpty ? 'Cancelada por el profesor.' : reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Actividad cancelada y registrada en el historial.')),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo cancelar: $error')),
+      );
+    }
   }
 
   Future<void> _reportOutcome(TeachingActivity activity) async {
@@ -247,11 +294,13 @@ class _ActivityCard extends StatelessWidget {
     required this.activity,
     required this.onReport,
     required this.onEdit,
+    required this.onCancel,
   });
 
   final TeachingActivity activity;
   final VoidCallback onReport;
   final VoidCallback? onEdit;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -268,24 +317,43 @@ class _ActivityCard extends StatelessWidget {
               activity.plannedStart.minute.toString().padLeft(2, '0') +
               ' · Grupo: ' + activity.groupId + ' · ' + activity.status.label,
         ),
-        trailing: Wrap(
-          spacing: 0,
-          children: [
-            if (!terminal && onEdit != null)
-              IconButton(
-                tooltip: 'Editar actividad',
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined),
-              ),
-            terminal
-                ? const Icon(Icons.verified_outlined)
-                : IconButton(
-                    tooltip: 'Declarar resultado',
-                    onPressed: onReport,
-                    icon: const Icon(Icons.fact_check_outlined),
+        trailing: terminal
+            ? const Icon(Icons.verified_outlined)
+            : PopupMenuButton<String>(
+                tooltip: 'Acciones de la actividad',
+                onSelected: (value) {
+                  if (value == 'edit') onEdit?.call();
+                  if (value == 'report') onReport();
+                  if (value == 'cancel') onCancel();
+                },
+                itemBuilder: (context) => [
+                  if (onEdit != null)
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Editar'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  const PopupMenuItem(
+                    value: 'report',
+                    child: ListTile(
+                      leading: Icon(Icons.fact_check_outlined),
+                      title: Text('Declarar resultado'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
-          ],
-        ),
+                  const PopupMenuItem(
+                    value: 'cancel',
+                    child: ListTile(
+                      leading: Icon(Icons.cancel_outlined),
+                      title: Text('Cancelar actividad'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
