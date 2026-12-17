@@ -132,3 +132,10 @@
 - SHA-256 APK: `64ce2f557d3c537e1b15c15319579558fe13f3a2c2e7fea2a5caf535c6c06fd5`.
 - CI de `main` tras el merge: run #50094078214, en cola al registrar esta nota.
 - No se ha realizado instalación ni prueba funcional en dispositivo físico/emulador. Quedan por validar GPS, cámara, notificaciones, reinicio/persistencia y exportación/importación en Android.
+
+
+## Corrección visual de Estadísticas (17-12-2026)
+- Se corrigió el recorte vertical de las etiquetas de las seis tarjetas de indicadores.
+- La cuadrícula usa una altura mínima explícita por tarjeta y el contenido ya no depende de `Spacer` para posicionar el texto.
+- Las etiquetas pueden ocupar hasta dos líneas y se respeta el escalado de texto, evitando que «Registradas», «En plazo», «Fuera de plazo», «No ejecutadas», «Pendientes» y «Total ejecutadas» queden fuera de los límites.
+- Cambio en `lib/features/statistics/statistics_page.dart`; pendiente validar el APK corregido en dispositivo Android real.
