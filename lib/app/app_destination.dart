@@ -13,6 +13,11 @@ enum AppDestination {
     icon: Icons.category_outlined,
     selectedIcon: Icons.category,
   ),
+  statistics(
+    label: 'Estadísticas',
+    icon: Icons.insights_outlined,
+    selectedIcon: Icons.insights,
+  ),
   history(
     label: 'Historial',
     icon: Icons.history_outlined,
