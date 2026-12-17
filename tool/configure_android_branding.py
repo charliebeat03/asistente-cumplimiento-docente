@@ -51,9 +51,7 @@ manifest.write_text(text, encoding="utf-8")
 launch = """<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/docentrack_icon_background"/>
-    <item>
-        <bitmap android:gravity="center" android:src="@drawable/ic_docentrack"/>
-    </item>
+    <item android:gravity="center" android:drawable="@drawable/ic_docentrack"/>
 </layer-list>
 """
 (res / "drawable" / "launch_background.xml").write_text(launch, encoding="utf-8")
