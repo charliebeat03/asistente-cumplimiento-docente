@@ -78,7 +78,6 @@ class AppDatabase {
   }
 }
 
-
 class _AppDatabaseExecutorUser extends QueryExecutorUser {
   @override
   int get schemaVersion => AppDatabase.schemaVersion;
