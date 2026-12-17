@@ -1,6 +1,7 @@
 import 'package:docentrack/core/database/app_database.dart';
 import 'package:docentrack/data/repositories/teaching_activity_repository.dart';
 import 'package:docentrack/features/activity/activity_form_page.dart';
+import 'package:docentrack/features/notifications/local_notification_service.dart';
 import 'package:docentrack/features/catalogs/data/in_memory_catalogs_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ void main() {
         home: ActivityFormPage(
           repository: repository,
           catalogs: catalogs,
+          notifications: LocalNotificationService(),
         ),
       ),
     );
