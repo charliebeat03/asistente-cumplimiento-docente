@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
+
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
@@ -89,7 +91,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(_editing ? 'Editar actividad' : 'Nueva actividad')),
+        appBar: docenTrackAppBar(_editing ? 'Editar actividad' : 'Nueva actividad'),
         body: FutureBuilder<_CatalogOptions>(
           future: _optionsFuture,
           builder: (context, snapshot) {
