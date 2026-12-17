@@ -66,3 +66,12 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - El callback de configuración SQLite se ejecuta en `NativeDatabase.setup`; el ejecutor Drift se abre explícitamente con `QueryExecutorUser`.
 - En la ejecución CI #49940102600 (commit de código `2e420c6`): formato, análisis estático y pruebas automatizadas pasaron; generación de plataforma Android también pasó.
 - El ensamblado del APK release estaba en curso al actualizar esta bitácora.
+
+
+## 2026-12-17 | Cierre de validación del APK
+- GitHub Actions #49940102600 terminó con conclusión `success`.
+- Formato Dart, `flutter analyze`, `flutter test`, generación de plataforma Android, compilación release APK y subida del artefacto finalizaron correctamente.
+- Artefacto `docentrack-android-apk` descargado: contiene `app-release.apk` de 48,421,762 bytes. El archivo fue reconocido como paquete Android y superó `unzip -t` sin errores.
+- SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
+- No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
+- PR #7 continúa como borrador por revisión de contratos e integración de módulos consumidores, no por el build del APK.
