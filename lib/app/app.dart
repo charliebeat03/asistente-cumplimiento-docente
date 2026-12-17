@@ -8,6 +8,7 @@ import '../features/catalogs/data/sqlite_catalogs_store.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/history/history_page.dart';
 import '../features/schedule/schedule_page.dart';
+import '../features/statistics/statistics_page.dart';
 import 'app_shell.dart';
 import 'app_theme.dart';
 import 'docentrack_mark.dart';
@@ -99,6 +100,7 @@ class _DocenTrackAppState extends State<DocenTrackApp>
             repository: services.activities,
             catalogs: services.catalogs,
           ),
+          StatisticsPage(repository: services.activities),
           CatalogsPage(store: services.catalogs),
           HistoryPage(repository: services.activities),
         ],
