@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../app/docentrack_mark.dart';
-
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
