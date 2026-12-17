@@ -119,3 +119,16 @@
 - Pendiente de CI y revisión de PR #10; permisos y comportamiento de GPS/cámara deben validarse en Android real/emulador.
 - La carpeta `android/` se genera temporalmente en CI. La instalación y prueba de persistencia tras cerrar/reabrir todavía no se han realizado.
 - La compatibilidad mínima Android 8.0/API 26 sigue pendiente de verificación práctica.
+
+
+## Cierre de PR #10 — 2026-12-17
+- PR #10 integrado mediante squash en `main`: commit `9ddc828f9e8902666694bba06a22ed6b0834a928`.
+- Se integraron edición de actividades, evidencia de ejecución (GPS obligatorio y fotografía opcional), estadísticas mensuales, exportación/importación JSON, recordatorios locales, cancelación con motivo e identidad visual Material 3.
+- Se configuró identidad Android: icono adaptativo, nombre DocenTrack, pantalla inicial, permisos de ubicación/notificaciones y mínimo API 26 (Android 8.0).
+- Corrección del script Android: inserción fiable de la dependencia de desugaring y ajuste de minSdk.
+- CI del PR #10 #50091681309 terminó `success`: formato, análisis estático, pruebas Flutter, generación de plataforma, branding y APK release.
+- Artefacto `docentrack-android-apk`, ID `17135270648`, ZIP de 28,521,832 bytes.
+- APK extraído: 60,586,228 bytes. `file` lo reconoce como Android package; `unzip -t` sin errores.
+- SHA-256 APK: `64ce2f557d3c537e1b15c15319579558fe13f3a2c2e7fea2a5caf535c6c06fd5`.
+- CI de `main` tras el merge: run #50094078214, en cola al registrar esta nota.
+- No se ha realizado instalación ni prueba funcional en dispositivo físico/emulador. Quedan por validar GPS, cámara, notificaciones, reinicio/persistencia y exportación/importación en Android.
