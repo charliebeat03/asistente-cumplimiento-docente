@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
+import '../catalogs/data/catalogs_store.dart';
+import '../activity/activity_form_page.dart';
 
 /// Calendario conectado al repositorio SQLite. Los cambios de resultado se
 /// registran explícitamente y quedan auditados en el historial.
 class SchedulePage extends StatefulWidget {
-  const SchedulePage({super.key, required this.repository});
+  const SchedulePage({super.key, required this.repository, this.catalogs});
 
   final TeachingActivityRepository repository;
+  final CatalogsStore? catalogs;
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -33,6 +36,20 @@ class _SchedulePageState extends State<SchedulePage> {
     final to = DateTime(_month.year, _month.month + 1);
     return Scaffold(
       appBar: AppBar(title: const Text('Calendario docente')),
+      floatingActionButton: widget.catalogs == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ActivityFormPage(
+                    repository: widget.repository,
+                    catalogs: widget.catalogs!,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Nueva actividad'),
+            ),
       body: StreamBuilder<List<TeachingActivity>>(
         stream: widget.repository.watchRange(from, to),
         builder: (context, snapshot) {
