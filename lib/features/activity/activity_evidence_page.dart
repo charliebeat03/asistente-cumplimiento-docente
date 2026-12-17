@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../app/docentrack_mark.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
+import '../notifications/local_notification_service.dart';
 
 /// Captura ubicación obligatoria y fotografía opcional para una confirmación.
 class ActivityEvidencePage extends StatefulWidget {
@@ -16,10 +17,12 @@ class ActivityEvidencePage extends StatefulWidget {
     super.key,
     required this.activity,
     required this.repository,
+    required this.notifications,
   });
 
   final TeachingActivity activity;
   final TeachingActivityRepository repository;
+  final LocalNotificationService notifications;
 
   @override
   State<ActivityEvidencePage> createState() => _ActivityEvidencePageState();
@@ -131,6 +134,7 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
         confirmationType: ConfirmationType.onTime,
       );
       await widget.repository.recordConfirmation(widget.activity, evidence);
+      await widget.notifications.cancelActivity(widget.activity.id);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
