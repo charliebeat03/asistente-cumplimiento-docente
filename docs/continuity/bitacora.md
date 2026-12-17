@@ -100,3 +100,22 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - PR #4 también se marcó listo para revisión; GitHub reportó `mergeable=false`, con 2 commits por delante y 5 por detrás de `main`.
 - Se actualizó `docs/project-state.md` con el estado real y el orden seguro de próximos pasos.
 - Pendiente: sincronizar/resolver PR #4 y PR #6 sobre `main`, ejecutar CI de los heads actualizados y solo entonces integrar. Después, implementar adaptador `CatalogsStore`, composición de dependencias, conexión de pantallas y pruebas en Android.
+
+
+## 2026-12-17 | Sesión 9 | Integración final y APK (Carlos)
+**PR:** https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/8  
+**Rama:** `integration/docentrack-complete`
+
+- Se creó una rama nueva desde el HEAD actualizado de `main` para evitar las divergencias de PR #4 y PR #6.
+- Se integraron en esa rama los cambios de navegación y política de declaración explícita de PR #4, y los 15 archivos del módulo de catálogos de Nelson (PR #6).
+- Se implementó `SqliteCatalogsStore`, adaptador entre el puerto de Nelson y los cuatro repositorios SQLite/Drift de Iván.
+- Se compuso una única instancia de `AppDatabase`, repositorios y `CatalogsStore` en la raíz de la aplicación.
+- Dashboard y Calendario dejaron de depender de fixtures y leen el repositorio de actividades.
+- Al iniciar y reanudar la app se ejecuta `refreshExpiredUnconfirmed`.
+- Se añadió `recordReportedOutcome`: la declaración explícita del profesor se persiste transaccionalmente junto al evento de historial. Se mantiene la regla de que el vencimiento automático nunca equivale a `notExecuted`.
+- Se añadieron pruebas para el adaptador SQLite, la declaración tardía/no ejecutada y los nuevos widgets. Tras corregir formato, expectativas de timestamp y scroll en tests, CI pasó.
+- CI #49972653710 terminó `success`: formato Dart, `flutter analyze`, pruebas automatizadas, generación de plataforma Android, APK release y subida del artefacto.
+- PR #8 integrado mediante squash en `main`: `e739f929ed4ec22e1f0b82ed4393b5a95e64db76`.
+- Artefacto `docentrack-android-apk`, ID `17078807967`, disponible hasta 2026-12-31. ZIP de 26,894,825 bytes; SHA-256 `69d8eda8bb6e3119e37145ea90a7c183e422f811b627568bf5eab599fccd4b0e`.
+- Los PR #4 y #6 quedaron supersedidos por PR #8 y se cerraron sin una segunda fusión.
+- Pendiente real: instalar el APK y probar en Android; completar formulario de creación/edición de actividades, pantalla de historial y captura GPS/foto de evidencia. No afirmar que estas partes están terminadas.
