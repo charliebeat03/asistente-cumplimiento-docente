@@ -12,7 +12,11 @@ import '../notifications/local_notification_service.dart';
 /// Calendario conectado al repositorio SQLite. Los cambios de resultado se
 /// registran explícitamente y quedan auditados en el historial.
 class SchedulePage extends StatefulWidget {
-  const SchedulePage({super.key, required this.repository, this.catalogs, required this.notifications});
+  const SchedulePage(
+      {super.key,
+      required this.repository,
+      this.catalogs,
+      required this.notifications});
 
   final TeachingActivityRepository repository;
   final CatalogsStore? catalogs;
@@ -59,7 +63,8 @@ class _SchedulePageState extends State<SchedulePage> {
         stream: widget.repository.watchRange(from, to),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudo cargar el calendario.'));
+            return const Center(
+                child: Text('No se pudo cargar el calendario.'));
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -139,7 +144,8 @@ class _SchedulePageState extends State<SchedulePage> {
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Text('No hay actividades registradas para este día.'),
+                    child:
+                        Text('No hay actividades registradas para este día.'),
                   ),
                 )
               else
@@ -147,7 +153,9 @@ class _SchedulePageState extends State<SchedulePage> {
                   _ActivityCard(
                     activity: activity,
                     onReport: () => _reportOutcome(activity),
-                    onEdit: widget.catalogs == null ? null : () => _editActivity(activity),
+                    onEdit: widget.catalogs == null
+                        ? null
+                        : () => _editActivity(activity),
                     onCancel: () => _cancelActivity(activity),
                   ),
             ],
@@ -193,7 +201,8 @@ class _SchedulePageState extends State<SchedulePage> {
             child: const Text('Volver'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, reasonController.text.trim()),
+            onPressed: () =>
+                Navigator.pop(dialogContext, reasonController.text.trim()),
             child: const Text('Confirmar cancelación'),
           ),
         ],
@@ -208,7 +217,8 @@ class _SchedulePageState extends State<SchedulePage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Actividad cancelada y registrada en el historial.')),
+        const SnackBar(
+            content: Text('Actividad cancelada y registrada en el historial.')),
       );
     } on Exception catch (error) {
       if (!mounted) return;
@@ -284,15 +294,28 @@ class _SchedulePageState extends State<SchedulePage> {
 
   String _monthLabel(DateTime date) {
     const names = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
     return names[date.month - 1] + ' ' + date.year.toString();
   }
 
   String _dateLabel(DateTime date) =>
-      date.day.toString().padLeft(2, '0') + '/' +
-      date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
 }
 
 class _ActivityCard extends StatelessWidget {
@@ -319,9 +342,13 @@ class _ActivityCard extends StatelessWidget {
         leading: const Icon(Icons.event_note_outlined),
         title: Text('Asignatura: ' + activity.subjectId),
         subtitle: Text(
-          activity.plannedStart.hour.toString().padLeft(2, '0') + ':' +
+          activity.plannedStart.hour.toString().padLeft(2, '0') +
+              ':' +
               activity.plannedStart.minute.toString().padLeft(2, '0') +
-              ' · Grupo: ' + activity.groupId + ' · ' + activity.status.label,
+              ' · Grupo: ' +
+              activity.groupId +
+              ' · ' +
+              activity.status.label,
         ),
         trailing: terminal
             ? const Icon(Icons.verified_outlined)
@@ -398,7 +425,8 @@ class _CalendarGrid extends StatelessWidget {
         if (number < 1 || number > count) return const SizedBox.shrink();
         final date = DateTime(month.year, month.month, number);
         final active = date.year == selected.year &&
-            date.month == selected.month && date.day == selected.day;
+            date.month == selected.month &&
+            date.day == selected.day;
         final hasActivities = activityDays.contains(date);
         return Semantics(
           button: true,

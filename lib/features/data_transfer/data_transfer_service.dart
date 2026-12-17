@@ -14,31 +14,73 @@ class DataTransferService {
 
   static const _tables = <String, List<String>>{
     'subjects': [
-      'id', 'name', 'code', 'is_active', 'created_at', 'updated_at',
+      'id',
+      'name',
+      'code',
+      'is_active',
+      'created_at',
+      'updated_at',
     ],
     'student_groups': [
-      'id', 'name', 'description', 'is_active', 'created_at', 'updated_at',
+      'id',
+      'name',
+      'description',
+      'is_active',
+      'created_at',
+      'updated_at',
     ],
     'activity_types': [
-      'id', 'name', 'description', 'is_active', 'created_at', 'updated_at',
+      'id',
+      'name',
+      'description',
+      'is_active',
+      'created_at',
+      'updated_at',
     ],
     'teaching_shifts': [
-      'id', 'name', 'start_minutes', 'end_minutes', 'weekdays_mask',
-      'is_active', 'created_at', 'updated_at',
+      'id',
+      'name',
+      'start_minutes',
+      'end_minutes',
+      'weekdays_mask',
+      'is_active',
+      'created_at',
+      'updated_at',
     ],
     'teaching_activities': [
-      'id', 'planned_start', 'planned_end', 'subject_id', 'group_id',
-      'activity_type_id', 'shift_id', 'description', 'status', 'created_at',
+      'id',
+      'planned_start',
+      'planned_end',
+      'subject_id',
+      'group_id',
+      'activity_type_id',
+      'shift_id',
+      'description',
+      'status',
+      'created_at',
       'updated_at',
     ],
     'activity_evidences': [
-      'id', 'activity_id', 'confirmed_at', 'latitude', 'longitude',
-      'accuracy_meters', 'location_captured_at', 'photo_path', 'notes',
-      'confirmation_type', 'created_at',
+      'id',
+      'activity_id',
+      'confirmed_at',
+      'latitude',
+      'longitude',
+      'accuracy_meters',
+      'location_captured_at',
+      'photo_path',
+      'notes',
+      'confirmation_type',
+      'created_at',
     ],
     'activity_status_events': [
-      'id', 'activity_id', 'previous_status', 'new_status', 'occurred_at',
-      'reason', 'source',
+      'id',
+      'activity_id',
+      'previous_status',
+      'new_status',
+      'occurred_at',
+      'reason',
+      'source',
     ],
   };
 
@@ -55,7 +97,8 @@ class DataTransferService {
           final row = Map<String, Object?>.from(source);
           final photoPath = row['photo_path'] as String?;
           if (photoPath != null && await File(photoPath).exists()) {
-            row['photoBase64'] = base64Encode(await File(photoPath).readAsBytes());
+            row['photoBase64'] =
+                base64Encode(await File(photoPath).readAsBytes());
             row['photoExtension'] = p.extension(photoPath);
           }
           withPhotos.add(row);
@@ -93,14 +136,16 @@ class DataTransferService {
         final rawRows = data[entry.key];
         if (rawRows == null) continue;
         if (rawRows is! List) {
-          throw FormatException('La tabla ${entry.key} tiene un formato inválido.');
+          throw FormatException(
+              'La tabla ${entry.key} tiene un formato inválido.');
         }
         for (final raw in rawRows) {
           if (raw is! Map<String, dynamic>) {
             throw FormatException('Hay un registro inválido en ${entry.key}.');
           }
           final row = Map<String, dynamic>.from(raw);
-          if (entry.key == 'activity_evidences' && row['photoBase64'] is String) {
+          if (entry.key == 'activity_evidences' &&
+              row['photoBase64'] is String) {
             final bytes = base64Decode(row.remove('photoBase64') as String);
             final requestedExtension =
                 (row.remove('photoExtension') as String?)?.toLowerCase();
@@ -109,7 +154,8 @@ class DataTransferService {
                 ? requestedExtension!
                 : '.jpg';
             evidenceDirectory ??= Directory(
-              p.join((await getApplicationDocumentsDirectory()).path, 'evidence'),
+              p.join(
+                  (await getApplicationDocumentsDirectory()).path, 'evidence'),
             );
             await evidenceDirectory!.create(recursive: true);
             final photoPath = p.join(
@@ -122,31 +168,73 @@ class DataTransferService {
           final columns = row.keys.toList(growable: false);
           if (columns.isEmpty ||
               columns.any((column) => !entry.value.contains(column))) {
-            throw FormatException('La tabla ${entry.key} contiene campos no permitidos.');
+            throw FormatException(
+                'La tabla ${entry.key} contiene campos no permitidos.');
           }
           final required = switch (entry.key) {
-            'subjects' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
-            'student_groups' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
-            'activity_types' => ['id', 'name', 'is_active', 'created_at', 'updated_at'],
+            'subjects' => [
+                'id',
+                'name',
+                'is_active',
+                'created_at',
+                'updated_at'
+              ],
+            'student_groups' => [
+                'id',
+                'name',
+                'is_active',
+                'created_at',
+                'updated_at'
+              ],
+            'activity_types' => [
+                'id',
+                'name',
+                'is_active',
+                'created_at',
+                'updated_at'
+              ],
             'teaching_shifts' => [
-                'id', 'name', 'start_minutes', 'end_minutes',
-                'weekdays_mask', 'is_active', 'created_at', 'updated_at',
+                'id',
+                'name',
+                'start_minutes',
+                'end_minutes',
+                'weekdays_mask',
+                'is_active',
+                'created_at',
+                'updated_at',
               ],
             'teaching_activities' => [
-                'id', 'planned_start', 'subject_id', 'group_id',
-                'activity_type_id', 'status', 'created_at', 'updated_at',
+                'id',
+                'planned_start',
+                'subject_id',
+                'group_id',
+                'activity_type_id',
+                'status',
+                'created_at',
+                'updated_at',
               ],
             'activity_evidences' => [
-                'id', 'activity_id', 'confirmed_at', 'latitude', 'longitude',
-                'location_captured_at', 'confirmation_type', 'created_at',
+                'id',
+                'activity_id',
+                'confirmed_at',
+                'latitude',
+                'longitude',
+                'location_captured_at',
+                'confirmation_type',
+                'created_at',
               ],
             'activity_status_events' => [
-                'id', 'activity_id', 'new_status', 'occurred_at', 'source',
+                'id',
+                'activity_id',
+                'new_status',
+                'occurred_at',
+                'source',
               ],
             _ => const <String>[],
           };
           if (required.any((column) => !row.containsKey(column))) {
-            throw FormatException('Faltan campos obligatorios en ${entry.key}.');
+            throw FormatException(
+                'Faltan campos obligatorios en ${entry.key}.');
           }
           final placeholders = List.filled(columns.length, '?').join(',');
           final names = columns.join(',');

@@ -31,7 +31,8 @@ class _AppShellState extends State<AppShell> {
         body: IndexedStack(index: _selectedIndex, children: widget.pages),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
           destinations: [
             for (final item in AppDestination.values)
               NavigationDestination(

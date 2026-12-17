@@ -44,8 +44,10 @@ class LocalNotificationService {
     await cancelActivity(activity.id);
     final now = DateTime.now().toUtc();
     final base = _stableId(activity.id);
-    final reminder = activity.plannedStart.add(const Duration(hours: 2, minutes: 30));
-    final deadlineNotice = activity.plannedStart.add(const Duration(hours: 3, minutes: 1));
+    final reminder =
+        activity.plannedStart.add(const Duration(hours: 2, minutes: 30));
+    final deadlineNotice =
+        activity.plannedStart.add(const Duration(hours: 3, minutes: 1));
 
     if (reminder.isAfter(now)) {
       await _schedule(
@@ -83,7 +85,8 @@ class LocalNotificationService {
         android: AndroidNotificationDetails(
           'docentrack_activity_reminders',
           'Recordatorios docentes',
-          channelDescription: 'Avisos locales sobre actividades y confirmaciones.',
+          channelDescription:
+              'Avisos locales sobre actividades y confirmaciones.',
           importance: Importance.high,
           priority: Priority.high,
           color: Color(0xFF00A98F),

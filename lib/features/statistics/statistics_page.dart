@@ -22,15 +22,18 @@ class StatisticsPage extends StatelessWidget {
         stream: repository.watchRange(from, to),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudieron calcular las estadísticas.'));
+            return const Center(
+                child: Text('No se pudieron calcular las estadísticas.'));
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final activities = snapshot.data!;
-          final completed = activities.where((item) =>
-              item.status == ActivityStatus.completedOnTime ||
-              item.status == ActivityStatus.completedLate).length;
+          final completed = activities
+              .where((item) =>
+                  item.status == ActivityStatus.completedOnTime ||
+                  item.status == ActivityStatus.completedLate)
+              .length;
           final onTime = activities
               .where((item) => item.status == ActivityStatus.completedOnTime)
               .length;
@@ -40,11 +43,13 @@ class StatisticsPage extends StatelessWidget {
           final notExecuted = activities
               .where((item) => item.status == ActivityStatus.notExecuted)
               .length;
-          final pending = activities.where((item) =>
-              item.status == ActivityStatus.scheduled ||
-              item.status == ActivityStatus.upcoming ||
-              item.status == ActivityStatus.inProgress ||
-              item.status == ActivityStatus.awaitingOnTimeConfirmation).length;
+          final pending = activities
+              .where((item) =>
+                  item.status == ActivityStatus.scheduled ||
+                  item.status == ActivityStatus.upcoming ||
+                  item.status == ActivityStatus.inProgress ||
+                  item.status == ActivityStatus.awaitingOnTimeConfirmation)
+              .length;
           final resolved = completed + notExecuted;
           final rate = resolved == 0 ? 0.0 : completed / resolved;
           return ListView(
@@ -77,7 +82,10 @@ class StatisticsPage extends StatelessWidget {
                         children: [
                           Text(
                             '${(rate * 100).round()}%',
-                            style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .displaySmall
+                                ?.copyWith(
                                   color: const Color(0xFF00A98F),
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -176,8 +184,18 @@ class StatisticsPage extends StatelessWidget {
 
   String _monthLabel(DateTime date) {
     const names = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
     return '${names[date.month - 1]} ${date.year}';
   }

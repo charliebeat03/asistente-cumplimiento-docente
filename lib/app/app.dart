@@ -50,9 +50,8 @@ class _DocenTrackAppState extends State<DocenTrackApp>
       shifts: shifts,
     );
     await activities.refreshExpiredUnconfirmed();
-    final existing = await activities
-        .watchRange(DateTime(2000), DateTime(2100))
-        .first;
+    final existing =
+        await activities.watchRange(DateTime(2000), DateTime(2100)).first;
     for (final activity in existing) {
       if (activity.status != ActivityStatus.completedOnTime &&
           activity.status != ActivityStatus.completedLate &&
@@ -98,7 +97,8 @@ class _DocenTrackAppState extends State<DocenTrackApp>
           theme: AppTheme.light(),
           home: snapshot.hasError
               ? _StartupError(
-                  onRetry: () => setState(() => _servicesFuture = _openServices()),
+                  onRetry: () =>
+                      setState(() => _servicesFuture = _openServices()),
                 )
               : !snapshot.hasData
                   ? const _StartupLoading()

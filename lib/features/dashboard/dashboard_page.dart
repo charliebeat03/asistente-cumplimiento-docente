@@ -10,7 +10,11 @@ import '../notifications/local_notification_service.dart';
 
 /// Resumen construido exclusivamente con las actividades persistidas en SQLite.
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, required this.repository, this.catalogs, required this.notifications});
+  const DashboardPage(
+      {super.key,
+      required this.repository,
+      this.catalogs,
+      required this.notifications});
 
   final TeachingActivityRepository repository;
   final CatalogsStore? catalogs;

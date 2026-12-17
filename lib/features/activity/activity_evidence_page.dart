@@ -56,17 +56,20 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
     });
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        throw StateError('Activa la ubicación/GPS del teléfono para continuar.');
+        throw StateError(
+            'Activa la ubicación/GPS del teléfono para continuar.');
       }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied) {
-        throw StateError('Se necesita permiso de ubicación para guardar la evidencia.');
+        throw StateError(
+            'Se necesita permiso de ubicación para guardar la evidencia.');
       }
       if (permission == LocationPermission.deniedForever) {
-        throw StateError('El permiso está bloqueado. Habilítalo en Ajustes de Android.');
+        throw StateError(
+            'El permiso está bloqueado. Habilítalo en Ajustes de Android.');
       }
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -78,7 +81,8 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
       setState(() => _position = position);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _locationError = error.toString().replaceFirst('Bad state: ', ''));
+      setState(() =>
+          _locationError = error.toString().replaceFirst('Bad state: ', ''));
     } finally {
       if (mounted) setState(() => _loadingLocation = false);
     }
@@ -106,7 +110,8 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
     final directory = await getApplicationDocumentsDirectory();
     final evidenceDirectory = Directory(p.join(directory.path, 'evidence'));
     await evidenceDirectory.create(recursive: true);
-    final extension = p.extension(photo.path).isEmpty ? '.jpg' : p.extension(photo.path);
+    final extension =
+        p.extension(photo.path).isEmpty ? '.jpg' : p.extension(photo.path);
     final target = p.join(
       evidenceDirectory.path,
       'evidence_${DateTime.now().microsecondsSinceEpoch}$extension',
@@ -174,7 +179,8 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
                                   '${_position!.longitude.toStringAsFixed(6)}\n'
                                   'Precisión: ${_position!.accuracy.toStringAsFixed(0)} m',
                                 )
-                              : Text(_locationError ?? 'Ubicación no disponible'),
+                              : Text(
+                                  _locationError ?? 'Ubicación no disponible'),
                     ),
                     IconButton(
                       tooltip: 'Reintentar ubicación',
@@ -186,19 +192,22 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Fotografía opcional', style: Theme.of(context).textTheme.titleMedium),
+            Text('Fotografía opcional',
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             if (_photo != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.file(File(_photo!.path), height: 190, fit: BoxFit.cover),
+                child: Image.file(File(_photo!.path),
+                    height: 190, fit: BoxFit.cover),
               )
             else
               Container(
                 height: 110,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.add_a_photo_outlined, size: 36),
@@ -235,7 +244,10 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
             FilledButton.icon(
               onPressed: _position == null || _saving ? null : _save,
               icon: _saving
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.verified_outlined),
               label: const Text('Guardar confirmación'),
             ),

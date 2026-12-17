@@ -39,7 +39,8 @@ class _DataTransferPageState extends State<DataTransferPage> {
     try {
       final json = await _service.exportJson();
       final now = DateTime.now();
-      final filename = 'DocenTrack_respaldo_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.json';
+      final filename =
+          'DocenTrack_respaldo_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.json';
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Guardar copia de DocenTrack',
         fileName: filename,

@@ -70,16 +70,19 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       types: values[2] as List<CatalogEntry>,
       shifts: values[3] as List<TeachingShiftEntry>,
     );
-    if (_subjectId == null || !options.subjects.any((item) => item.id == _subjectId)) {
+    if (_subjectId == null ||
+        !options.subjects.any((item) => item.id == _subjectId)) {
       _subjectId = options.subjects.isEmpty ? null : options.subjects.first.id;
     }
-    if (_groupId == null || !options.groups.any((item) => item.id == _groupId)) {
+    if (_groupId == null ||
+        !options.groups.any((item) => item.id == _groupId)) {
       _groupId = options.groups.isEmpty ? null : options.groups.first.id;
     }
     if (_typeId == null || !options.types.any((item) => item.id == _typeId)) {
       _typeId = options.types.isEmpty ? null : options.types.first.id;
     }
-    if (_shiftId != null && !options.shifts.any((item) => item.id == _shiftId)) {
+    if (_shiftId != null &&
+        !options.shifts.any((item) => item.id == _shiftId)) {
       _shiftId = null;
     }
     return options;
@@ -93,18 +96,22 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: docenTrackAppBar(_editing ? 'Editar actividad' : 'Nueva actividad'),
+        appBar:
+            docenTrackAppBar(_editing ? 'Editar actividad' : 'Nueva actividad'),
         body: FutureBuilder<_CatalogOptions>(
           future: _optionsFuture,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return const Center(child: Text('No se pudieron cargar los catálogos.'));
+              return const Center(
+                  child: Text('No se pudieron cargar los catálogos.'));
             }
             if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
             final options = snapshot.data!;
-            if (options.subjects.isEmpty || options.groups.isEmpty || options.types.isEmpty) {
+            if (options.subjects.isEmpty ||
+                options.groups.isEmpty ||
+                options.types.isEmpty) {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -122,33 +129,52 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     value: _subjectId,
-                    decoration: const InputDecoration(labelText: 'Asignatura', border: OutlineInputBorder()),
-                    items: [for (final item in options.subjects) DropdownMenuItem(value: item.id, child: Text(item.name))],
+                    decoration: const InputDecoration(
+                        labelText: 'Asignatura', border: OutlineInputBorder()),
+                    items: [
+                      for (final item in options.subjects)
+                        DropdownMenuItem(value: item.id, child: Text(item.name))
+                    ],
                     onChanged: (value) => setState(() => _subjectId = value),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     value: _groupId,
-                    decoration: const InputDecoration(labelText: 'Grupo', border: OutlineInputBorder()),
-                    items: [for (final item in options.groups) DropdownMenuItem(value: item.id, child: Text(item.name))],
+                    decoration: const InputDecoration(
+                        labelText: 'Grupo', border: OutlineInputBorder()),
+                    items: [
+                      for (final item in options.groups)
+                        DropdownMenuItem(value: item.id, child: Text(item.name))
+                    ],
                     onChanged: (value) => setState(() => _groupId = value),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     value: _typeId,
-                    decoration: const InputDecoration(labelText: 'Tipo de actividad', border: OutlineInputBorder()),
-                    items: [for (final item in options.types) DropdownMenuItem(value: item.id, child: Text(item.name))],
+                    decoration: const InputDecoration(
+                        labelText: 'Tipo de actividad',
+                        border: OutlineInputBorder()),
+                    items: [
+                      for (final item in options.types)
+                        DropdownMenuItem(value: item.id, child: Text(item.name))
+                    ],
                     onChanged: (value) => setState(() => _typeId = value),
                   ),
                   if (options.shifts.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String?>(
                       value: _shiftId,
-                      decoration: const InputDecoration(labelText: 'Turno (opcional)', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                          labelText: 'Turno (opcional)',
+                          border: OutlineInputBorder()),
                       items: [
-                        const DropdownMenuItem<String?>(value: null, child: Text('Sin turno asignado')),
+                        const DropdownMenuItem<String?>(
+                            value: null, child: Text('Sin turno asignado')),
                         for (final item in options.shifts)
-                          DropdownMenuItem<String?>(value: item.id, child: Text(item.name + ' · ' + item.scheduleLabel)),
+                          DropdownMenuItem<String?>(
+                              value: item.id,
+                              child:
+                                  Text(item.name + ' · ' + item.scheduleLabel)),
                       ],
                       onChanged: (value) => setState(() => _shiftId = value),
                     ),
@@ -159,14 +185,16 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                     leading: const Icon(Icons.calendar_today_outlined),
                     title: const Text('Fecha'),
                     subtitle: Text(_dateLabel(_date)),
-                    trailing: TextButton(onPressed: _pickDate, child: const Text('Cambiar')),
+                    trailing: TextButton(
+                        onPressed: _pickDate, child: const Text('Cambiar')),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.schedule),
                     title: const Text('Hora de inicio'),
                     subtitle: Text(_time.format(context)),
-                    trailing: TextButton(onPressed: _pickTime, child: const Text('Cambiar')),
+                    trailing: TextButton(
+                        onPressed: _pickTime, child: const Text('Cambiar')),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -183,9 +211,13 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                   FilledButton.icon(
                     onPressed: _saving ? null : () => _save(),
                     icon: _saving
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.save_outlined),
-                    label: Text(_editing ? 'Guardar cambios' : 'Guardar actividad'),
+                    label: Text(
+                        _editing ? 'Guardar cambios' : 'Guardar actividad'),
                   ),
                 ],
               ),
@@ -214,7 +246,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (_subjectId == null || _groupId == null || _typeId == null) return;
     setState(() => _saving = true);
     final now = DateTime.now();
-    final start = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+    final start =
+        DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
     final previous = widget.initialActivity;
     final activity = TeachingActivity(
       id: previous?.id ?? '',
@@ -223,7 +256,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       groupId: _groupId!,
       activityTypeId: _typeId!,
       shiftId: _shiftId,
-      description: _description.text.trim().isEmpty ? null : _description.text.trim(),
+      description:
+          _description.text.trim().isEmpty ? null : _description.text.trim(),
       status: previous?.status ?? ActivityStatus.scheduled,
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
@@ -250,8 +284,11 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   }
 
   String _dateLabel(DateTime date) =>
-      date.day.toString().padLeft(2, '0') + '/' +
-      date.month.toString().padLeft(2, '0') + '/' + date.year.toString();
+      date.day.toString().padLeft(2, '0') +
+      '/' +
+      date.month.toString().padLeft(2, '0') +
+      '/' +
+      date.year.toString();
 }
 
 class _CatalogOptions {
