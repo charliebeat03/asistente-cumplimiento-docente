@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/domain/activity_status.dart';
 import '../../core/domain/confirmation_policy.dart';
 import '../models/activity_models.dart';
 import '../models/date_time_codec.dart';
@@ -108,8 +109,9 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   @override
   Future<void> update(TeachingActivity activity) async {
     final existing = await getById(activity.id);
-    if (existing == null)
+    if (existing == null) {
       throw StateError('No existe la actividad ${activity.id}.');
+    }
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
       await _database.connection.runUpdate(
