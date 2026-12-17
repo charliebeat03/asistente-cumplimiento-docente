@@ -22,6 +22,11 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Temporary formatter diagnostics
+        run: |
+          dart format lib/features/activity/activity_evidence_page.dart lib/features/activity/activity_form_page.dart lib/features/schedule/schedule_page.dart
+          git diff -- lib/features/activity/activity_evidence_page.dart lib/features/activity/activity_form_page.dart lib/features/schedule/schedule_page.dart
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
