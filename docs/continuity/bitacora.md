@@ -142,3 +142,14 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - La declaración explícita de no ejecución continúa usando `recordReportedOutcome`, sin GPS y sin cambios a la regla de tres horas.
 - Se actualizaron README y documentos de continuidad para reflejar lo integrado y lo que aún falta.
 - Pendiente: CI/revisión de PR #10, pruebas de permisos y captura en dispositivo real, revisar notificaciones locales y validar persistencia al reiniciar la app.
+
+
+## 2026-12-17 | Sesión 12 | Evidencia, identidad y APK release integrado
+- Se corrigió `tool/configure_android_branding.py`: la configuración Gradle inserta correctamente `coreLibraryDesugaring` y establece `minSdk = 26`.
+- CI #50091681309 del PR #10 terminó `success` en todos los pasos, incluida la compilación y subida del APK release.
+- APK descargado del artefacto #17135270648 y extraído localmente: 60,586,228 bytes. `file` lo reconoce como paquete Android; `unzip -t` finalizó sin errores.
+- SHA-256 del APK: `64ce2f557d3c537e1b15c15319579558fe13f3a2c2e7fea2a5caf535c6c06fd5`.
+- PR #10 integrado mediante squash en `main`: `9ddc828f9e8902666694bba06a22ed6b0834a928`.
+- Se actualizaron README, estado del proyecto y esta bitácora con funcionalidades, build, hash y validaciones.
+- CI de `main` #50094078214 estaba en cola al cerrar esta actualización.
+- Pendiente de validación humana: instalar APK en Android 8.0+ y probar alta/edición, GPS, cámara, recordatorios, reinicio, historial, estadísticas y backup/restore. No se afirma que estas pruebas físicas se hayan realizado.
