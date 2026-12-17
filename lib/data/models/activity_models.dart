@@ -1,13 +1,4 @@
-enum ActivityStatus {
-  scheduled,
-  upcoming,
-  inProgress,
-  awaitingOnTimeConfirmation,
-  completedOnTime,
-  completedLate,
-  notExecuted,
-  cancelled,
-}
+import '../../core/domain/activity_status.dart';
 
 enum ConfirmationType { onTime, late }
 enum StatusEventSource { user, system }
@@ -61,6 +52,8 @@ class ActivityEvidence {
   final DateTime locationCapturedAt;
   final String? photoPath;
   final String? notes;
+  /// El repositorio vuelve a calcularlo con ConfirmationPolicy; este campo
+  /// sirve como dato de entrada/serialización, no como autoridad de negocio.
   final ConfirmationType confirmationType;
 }
 
