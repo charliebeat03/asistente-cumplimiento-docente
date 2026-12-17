@@ -11,7 +11,13 @@ void main() {
     final repository = LocalTeachingActivityRepository(database);
 
     await tester.pumpWidget(
-      MaterialApp(home: HistoryPage(repository: repository)),
+      MaterialApp(
+        home: HistoryPage(
+          repository: repository,
+          database: database,
+          onImportComplete: () {},
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
