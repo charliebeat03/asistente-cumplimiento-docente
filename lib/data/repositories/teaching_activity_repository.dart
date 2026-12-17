@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/database/app_database.dart';
 import '../../core/domain/confirmation_policy.dart';
 import '../models/activity_models.dart';
+import '../models/date_time_codec.dart';
 
 abstract interface class TeachingActivityRepository {
   Stream<List<TeachingActivity>> watchRange(DateTime from, DateTime to);
@@ -25,8 +26,8 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   final _uuid = const Uuid();
   final _changes = StreamController<void>.broadcast();
 
-  String _iso(DateTime value) => value.toUtc().toIso8601String();
-  DateTime _date(Object? value) => DateTime.parse(value! as String).toUtc();
+  String _iso(DateTime value) => DateTimeCodec.toUtcIso(value);
+  DateTime _date(Object? value) => DateTimeCodec.fromUtcIso(value! as String);
 
   TeachingActivity _fromRow(Map<String, Object?> row) => TeachingActivity(
     id: row['id']! as String,
