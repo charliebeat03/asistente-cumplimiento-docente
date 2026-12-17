@@ -32,7 +32,7 @@ class AppDatabase {
   static Future<AppDatabase> openAt(File file) async {
     await file.parent.create(recursive: true);
     final executor = NativeDatabase.createInBackground(file);
-    final database = AppDatabase._(DatabaseConnection.fromExecutor(executor));
+    final database = AppDatabase._(DatabaseConnection(executor));
     await database.initialize();
     return database;
   }
@@ -40,7 +40,7 @@ class AppDatabase {
   /// Constructor para pruebas aisladas. No persiste en disco.
   static Future<AppDatabase> inMemory() async {
     final database = AppDatabase._(
-      DatabaseConnection.fromExecutor(NativeDatabase.memory()),
+      DatabaseConnection(NativeDatabase.memory()),
     );
     await database.initialize();
     return database;
