@@ -75,6 +75,7 @@ if gradle.exists():
             "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
             1,
         )
+    gradle_text = re.sub(r"minSdk\\s*=\\s*flutter\\.minSdkVersion", "minSdk = 26", gradle_text)
     if "coreLibraryDesugaring(" not in gradle_text:
         gradle_text = gradle_text.replace(
             "dependencies {",
