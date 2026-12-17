@@ -7,14 +7,16 @@ import '../../data/repositories/teaching_activity_repository.dart';
 import '../activity/activity_evidence_page.dart';
 import '../activity/activity_form_page.dart';
 import '../catalogs/data/catalogs_store.dart';
+import '../notifications/local_notification_service.dart';
 
 /// Calendario conectado al repositorio SQLite. Los cambios de resultado se
 /// registran explícitamente y quedan auditados en el historial.
 class SchedulePage extends StatefulWidget {
-  const SchedulePage({super.key, required this.repository, this.catalogs});
+  const SchedulePage({super.key, required this.repository, this.catalogs, required this.notifications});
 
   final TeachingActivityRepository repository;
   final CatalogsStore? catalogs;
+  final LocalNotificationService notifications;
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -46,6 +48,7 @@ class _SchedulePageState extends State<SchedulePage> {
                   builder: (_) => ActivityFormPage(
                     repository: widget.repository,
                     catalogs: widget.catalogs!,
+                    notifications: widget.notifications,
                   ),
                 ),
               ),
@@ -162,6 +165,7 @@ class _SchedulePageState extends State<SchedulePage> {
         builder: (_) => ActivityFormPage(
           repository: widget.repository,
           catalogs: catalogs,
+          notifications: widget.notifications,
           initialActivity: activity,
         ),
       ),
@@ -245,6 +249,7 @@ class _SchedulePageState extends State<SchedulePage> {
           builder: (_) => ActivityEvidencePage(
             activity: activity,
             repository: widget.repository,
+            notifications: widget.notifications,
           ),
         ),
       );
@@ -255,6 +260,7 @@ class _SchedulePageState extends State<SchedulePage> {
         activity.id,
         wasExecuted: false,
       );
+      await widget.notifications.cancelActivity(activity.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Declaración guardada en el historial.')),
