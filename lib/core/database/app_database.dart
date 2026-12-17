@@ -47,30 +47,9 @@ class AppDatabase {
   }
 
   Future<void> initialize() async {
-    await connection.runCustom('PRAGMA foreign_keys = ON');
-    final rows = await connection.runSelect('PRAGMA user_version', const []);
-    final currentVersion = (rows.first['user_version'] as int?) ?? 0;
-    if (currentVersion > schemaVersion) {
-      throw StateError(
-        'La base de datos usa una versión más reciente '
-        '($currentVersion) que esta aplicación ($schemaVersion).',
-      );
-    }
-    if (currentVersion == schemaVersion) return;
-
-    await connection.runCustom('BEGIN IMMEDIATE');
-    try {
-      if (currentVersion < 1) {
-        for (final statement in initialSchema) {
-          await connection.runCustom(statement);
-        }
-      }
-      await connection.runCustom('PRAGMA user_version = $schemaVersion');
-      await connection.runCustom('COMMIT');
-    } catch (_) {
-      await connection.runCustom('ROLLBACK');
-      rethrow;
-    }
+    // Drift abre el ejecutor antes de permitir SQL. Las migraciones se ejecutan
+    // desde QueryExecutorUser.beforeOpen, que es el hook oficial de apertura.
+    await connection.executor.ensureOpen(_AppDatabaseExecutorUser());
   }
 
   Future<T> transaction<T>(Future<T> Function() action) {
@@ -96,5 +75,42 @@ class AppDatabase {
   Future<void> close() async {
     await _transactionTail;
     await connection.close();
+  }
+}
+
+
+class _AppDatabaseExecutorUser extends QueryExecutorUser {
+  @override
+  int get schemaVersion => AppDatabase.schemaVersion;
+
+  @override
+  Future<void> beforeOpen(
+    QueryExecutor executor,
+    OpeningDetails details,
+  ) async {
+    await executor.runCustom('PRAGMA foreign_keys = ON');
+    final currentVersion = details.versionBefore ?? 0;
+    if (currentVersion > AppDatabase.schemaVersion) {
+      throw StateError(
+        'La base de datos usa una versión más reciente '
+        '($currentVersion) que esta aplicación (${AppDatabase.schemaVersion}).',
+      );
+    }
+
+    if (currentVersion < 1) {
+      await executor.runCustom('BEGIN IMMEDIATE');
+      try {
+        for (final statement in initialSchema) {
+          await executor.runCustom(statement);
+        }
+        await executor.runCustom(
+          'PRAGMA user_version = ${AppDatabase.schemaVersion}',
+        );
+        await executor.runCustom('COMMIT');
+      } catch (_) {
+        await executor.runCustom('ROLLBACK');
+        rethrow;
+      }
+    }
   }
 }
