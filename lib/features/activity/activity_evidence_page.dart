@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
+import '../../app/docentrack_mark.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -143,7 +145,7 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Evidencia de ejecución')),
+        appBar: docenTrackAppBar('Evidencia de ejecución'),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
