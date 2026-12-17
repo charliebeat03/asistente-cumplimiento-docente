@@ -22,12 +22,10 @@
 - Estados y política central del plazo de tres horas, con pruebas unitarias.
 - Persistencia SQLite/Drift integrada mediante PR #7: esquema v1, modelos, repositorios, transacciones, evidencias e historial.
 - Workflow GitHub Actions para formato, análisis y pruebas.
-- Navegación raíz Material 3: Inicio, Calendario, Catálogos e Historial.
-- AppShell desacoplado mediante páginas inyectadas, IndexedStack y placeholders explícitos.
-- Pruebas de widgets de navegación.
 - PR #1 integrado mediante squash.
-- PR #2 integrado mediante squash. Commit: 6672c087995ef9035ee828dd9860196ece6658fe.
-- CI de PR #2 completó correctamente formato, análisis y pruebas.
+- PR #2 integró inicialmente navegación Material 3 y pruebas, pero PR #3 eliminó accidentalmente esos archivos al integrarse.
+- PR #3 integró el workflow de compilación APK; el APK se generó en CI, pero la navegación quedó ausente en `main`.
+- PR #4 (restauración de navegación y política de declaración explícita) sigue abierto y pendiente de revisión/CI.
 - PR #5 (Jorge) y PR #7 (Iván) integrados mediante squash.
 
 ## Build Android
@@ -48,11 +46,11 @@
 - Cada integrante trabaja en su rama y entrega mediante PR; no editar `main` directamente.
 
 ## Próximos pasos de Carlos
-1. Integrar el PR #6 de Nelson tras revisión y conectar `CatalogsStore` con los repositorios reales.
-2. Componer una única instancia de `AppDatabase` y los repositorios en `lib/app`.
-3. Conectar Dashboard y Calendario a `TeachingActivityRepository`.
-4. Invocar `refreshExpiredUnconfirmed` al iniciar/reanudar la app.
-5. Persistir la declaración explícita del resultado (ejecutada/no ejecutada) con historial.
+1. Revisar e integrar PR #4 para restaurar navegación y política de declaración explícita.
+2. Integrar PR #6 de Nelson tras revisión y conectar `CatalogsStore` con los repositorios reales.
+3. Componer una única instancia de `AppDatabase` y los repositorios en `lib/app`.
+4. Conectar Dashboard y Calendario a `TeachingActivityRepository`.
+5. Invocar `refreshExpiredUnconfirmed` al iniciar/reanudar la app y persistir la declaración explícita del resultado.
 6. Instalar el APK y probar el flujo completo en un dispositivo/emulador Android.
 
 ## Riesgos y decisiones pendientes
@@ -60,6 +58,7 @@
 - Confirmar versión mínima Android mediante pruebas.
 - Diseñar y probar futuras migraciones SQLite; el esquema actual es v1.
 - La capa de persistencia aún no está conectada a la composición raíz ni a las pantallas.
+- La navegación que se integró originalmente en PR #2 no está actualmente en `main`; su restauración está pendiente mediante PR #4.
 - Definir UX cuando GPS no esté disponible o se deniegue permiso.
 - Definir transferencia offline entre profesores.
 
