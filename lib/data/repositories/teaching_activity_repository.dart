@@ -142,8 +142,12 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
   @override
   Future<void> cancel(String id, {String? reason}) async {
     final existing = await getById(id);
-    if (existing == null) throw StateError('No existe la actividad $id.');
-    if (existing.status == ActivityStatus.cancelled) return;
+    if (existing == null) {
+      throw StateError('No existe la actividad $id.');
+    }
+    if (existing.status == ActivityStatus.cancelled) {
+      return;
+    }
     final now = DateTime.now().toUtc();
     await _database.transaction(() async {
       await _database.connection.runUpdate(
@@ -164,8 +168,9 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
           'La evidencia debe pertenecer a la actividad indicada.');
     }
     final existing = await getById(activity.id);
-    if (existing == null)
+    if (existing == null) {
       throw StateError('No existe la actividad ${activity.id}.');
+    }
     final classified = ConfirmationPolicy.classifyConfirmation(
       plannedStart: existing.plannedStart,
       confirmedAt: evidence.confirmedAt,
