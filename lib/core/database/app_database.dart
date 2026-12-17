@@ -93,5 +93,8 @@ class AppDatabase {
     return completer.future;
   }
 
-  Future<void> close() async {\n    await _transactionTail;\n    await connection.close();\n  }
+  Future<void> close() async {
+    await _transactionTail;
+    await connection.close();
+  }
 }
