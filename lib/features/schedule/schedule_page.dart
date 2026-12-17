@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
+
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
@@ -36,7 +38,7 @@ class _SchedulePageState extends State<SchedulePage> {
     final from = DateTime(_month.year, _month.month);
     final to = DateTime(_month.year, _month.month + 1);
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendario docente')),
+      appBar: docenTrackAppBar('Calendario docente'),
       floatingActionButton: widget.catalogs == null
           ? null
           : FloatingActionButton.extended(
