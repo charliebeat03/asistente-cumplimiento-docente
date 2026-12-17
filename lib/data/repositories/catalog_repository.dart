@@ -94,8 +94,9 @@ class LocalSubjectRepository extends _CatalogRepositoryBase
   @override
   Future<void> save(Subject subject) async {
     requireId(subject.id);
-    if (subject.name.trim().isEmpty)
+    if (subject.name.trim().isEmpty) {
       throw ArgumentError('El nombre es obligatorio.');
+    }
     await database.connection.runInsert(
       'INSERT INTO subjects(id,name,code,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
@@ -166,8 +167,9 @@ class LocalGroupRepository extends _CatalogRepositoryBase
   @override
   Future<void> save(StudentGroup group) async {
     requireId(group.id);
-    if (group.name.trim().isEmpty)
+    if (group.name.trim().isEmpty) {
       throw ArgumentError('El nombre es obligatorio.');
+    }
     await database.connection.runInsert(
       'INSERT INTO student_groups(id,name,description,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
@@ -223,8 +225,9 @@ class LocalActivityTypeRepository extends _CatalogRepositoryBase
   @override
   Future<void> save(ActivityType type) async {
     requireId(type.id);
-    if (type.name.trim().isEmpty)
+    if (type.name.trim().isEmpty) {
       throw ArgumentError('El nombre es obligatorio.');
+    }
     await database.connection.runInsert(
       'INSERT INTO activity_types(id,name,description,is_active,created_at,updated_at) '
       'VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,'
