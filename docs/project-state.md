@@ -78,3 +78,12 @@
 - SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
 - No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
 - Posteriormente, PR #7 se marcó listo para revisión y se integró en `main`; véase la sección de integración de Iván.
+
+
+## Revisión de entregas pendientes — 2026-12-17
+- Nelson sí publicó su módulo en `feat/nelson-catalogs` y PR #6. Se revisaron los 15 archivos: UI, modelos, validaciones, puerto `CatalogsStore`, almacenamiento temporal, formularios y pruebas.
+- CI del commit `73c2c7cd5e54908dbd0a8440e40b31d56fa2ce11` terminó `success` (run #49755516577).
+- El PR #6 continúa abierto y GitHub informa `mergeable=false`. La rama está 9 commits por delante y 4 por detrás de `main`; requiere sincronización/resolución de conflictos antes de integrar. No se fusionó.
+- PR #4 también continúa abierto; GitHub informa `mergeable=false`. Su rama está 2 commits por delante y 5 por detrás de `main`; requiere sincronización y nueva validación CI antes de integrar.
+- La interfaz de Nelson encaja con los contratos de Iván: `SubjectRepository`, `GroupRepository`, `ActivityTypeRepository` y `TeachingShiftRepository`. El adaptador sigue pendiente.
+- Próximo orden: resolver PR #4 y PR #6 sobre la versión actual de `main`; luego componer dependencias, adaptar catálogos a SQLite, conectar Dashboard/Calendario, activar el refresco de vencimientos y probar Android real.
