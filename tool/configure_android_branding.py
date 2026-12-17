@@ -77,11 +77,17 @@ if gradle.exists():
         )
     gradle_text = re.sub(r"minSdk\\s*=\\s*flutter\\.minSdkVersion", "minSdk = 26", gradle_text)
     if "coreLibraryDesugaring(" not in gradle_text:
-        gradle_text = gradle_text.replace(
-            "dependencies {",
-            'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
-            1,
-        )
+        dependency = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+        if re.search(r"^dependencies\\s*\\{", gradle_text, re.MULTILINE):
+            gradle_text = re.sub(
+                r"^dependencies\\s*\\{",
+                lambda match: match.group(0) + "\\n" + dependency,
+                gradle_text,
+                count=1,
+                flags=re.MULTILINE,
+            )
+        else:
+            gradle_text += "\\ndependencies {\\n" + dependency + "\\n}\\n"
     gradle.write_text(gradle_text, encoding="utf-8")
 
 launch = """<?xml version="1.0" encoding="utf-8"?>
