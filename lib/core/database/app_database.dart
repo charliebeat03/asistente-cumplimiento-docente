@@ -24,6 +24,13 @@ class AppDatabase {
   static Future<AppDatabase> open() async {
     final directory = await getApplicationDocumentsDirectory();
     final file = File(p.join(directory.path, 'docentrack.sqlite'));
+    return openAt(file);
+  }
+
+  /// Abre una base en una ruta concreta. Útil para pruebas de reinicio y
+  /// escenarios de almacenamiento controlado.
+  static Future<AppDatabase> openAt(File file) async {
+    await file.parent.create(recursive: true);
     final executor = NativeDatabase.createInBackground(file);
     final database = AppDatabase._(DatabaseConnection.fromExecutor(executor));
     await database.initialize();
@@ -86,5 +93,5 @@ class AppDatabase {
     return completer.future;
   }
 
-  Future<void> close() => connection.close();
+  Future<void> close() async {\n    await _transactionTail;\n    await connection.close();\n  }
 }
