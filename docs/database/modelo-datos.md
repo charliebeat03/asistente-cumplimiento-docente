@@ -19,7 +19,9 @@ están en `lib/core/database/app_database.dart`.
 | Evento de estado | `activity_status_events` | activity_id, estado anterior/nuevo, occurred_at, reason y source |
 
 Los identificadores son cadenas estables (UUID recomendados). Las fechas se
-serializan como ISO-8601 en UTC. Los turnos guardan minutos desde medianoche;
+serializan como ISO-8601 en UTC con seis decimales fijos mediante
+`DateTimeCodec`, para que el orden y los rangos TEXT de SQLite sean
+lexicográficamente consistentes. Los turnos guardan minutos desde medianoche;
 los días usan una máscara de bits con la convención DateTime.weekday
 (lunes=1 ... domingo=7).
 
