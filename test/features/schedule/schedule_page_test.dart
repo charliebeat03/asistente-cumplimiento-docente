@@ -19,14 +19,26 @@ void main() {
     final now = DateTime.now();
     final nextMonth = DateTime(now.year, now.month + 1);
     const monthNames = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
     ];
 
     await tester.tap(find.byTooltip('Mes siguiente'));
     await tester.pumpAndSettle();
-    expect(find.text(monthNames[nextMonth.month - 1] + ' ' +
-        nextMonth.year.toString()), findsOneWidget);
+    expect(
+        find.text(
+            monthNames[nextMonth.month - 1] + ' ' + nextMonth.year.toString()),
+        findsOneWidget);
     expect(find.textContaining('Actividades del '), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -43,10 +55,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final dayTwo = find.descendant(
-      of: find.byType(GridView),
-      matching: find.text('2'),
-    ).first;
+    final dayTwo = find
+        .descendant(
+          of: find.byType(GridView),
+          matching: find.text('2'),
+        )
+        .first;
     await tester.tap(dayTwo);
     await tester.pumpAndSettle();
     expect(find.text('No hay actividades registradas para este día.'),

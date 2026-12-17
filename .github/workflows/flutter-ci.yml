@@ -22,17 +22,6 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Show formatter output for integration files
-        run: >-
-          dart format --output=show
-          lib/features/catalogs/data/sqlite_catalogs_store.dart
-          lib/features/dashboard/dashboard_page.dart
-          lib/features/schedule/schedule_page.dart
-          lib/data/repositories/teaching_activity_repository.dart
-          test/data/repositories/teaching_activity_repository_test.dart
-          test/features/dashboard/dashboard_page_test.dart
-          test/features/schedule/schedule_page_test.dart
-
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 

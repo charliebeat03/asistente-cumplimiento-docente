@@ -43,8 +43,8 @@ class DashboardPage extends StatelessWidget {
               .where((a) => a.status == ActivityStatus.inProgress)
               .length;
           final awaiting = activities
-              .where((a) =>
-                  a.status == ActivityStatus.awaitingOnTimeConfirmation)
+              .where(
+                  (a) => a.status == ActivityStatus.awaitingOnTimeConfirmation)
               .length;
           return ListView(
             padding: const EdgeInsets.all(20),
@@ -154,9 +154,7 @@ class _ActivityTile extends StatelessWidget {
           leading: const Icon(Icons.event_note_outlined),
           title: Text('Actividad · ' + activity.subjectId),
           subtitle: Text(
-            _timeLabel(activity.plannedStart) +
-                ' · Grupo ' +
-                activity.groupId,
+            _timeLabel(activity.plannedStart) + ' · Grupo ' + activity.groupId,
           ),
           trailing: Text(
             activity.status.label,

@@ -321,8 +321,7 @@ class _CalendarGrid extends StatelessWidget {
                     number.toString(),
                     style: TextStyle(
                       color: active ? colors.onPrimary : colors.onSurface,
-                      fontWeight:
-                          active ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: active ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                   if (hasActivities)
@@ -330,8 +329,7 @@ class _CalendarGrid extends StatelessWidget {
                       width: 4,
                       height: 4,
                       decoration: BoxDecoration(
-                        color:
-                            active ? colors.onPrimary : colors.secondary,
+                        color: active ? colors.onPrimary : colors.secondary,
                         shape: BoxShape.circle,
                       ),
                     ),

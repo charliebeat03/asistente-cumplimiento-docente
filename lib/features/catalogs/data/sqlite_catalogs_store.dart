@@ -95,45 +95,45 @@ class SqliteCatalogsStore implements CatalogsStore {
   }) {
     final source = switch (kind) {
       CatalogKind.subject => _subjects.watchAll(includeInactive: true).map(
-          (rows) => rows
-              .map(
-                (item) => CatalogEntry(
-                  id: item.id,
-                  kind: kind,
-                  name: item.name,
-                  code: item.code,
-                  isActive: item.isActive,
-                ),
-              )
-              .toList(growable: false),
-        ),
+            (rows) => rows
+                .map(
+                  (item) => CatalogEntry(
+                    id: item.id,
+                    kind: kind,
+                    name: item.name,
+                    code: item.code,
+                    isActive: item.isActive,
+                  ),
+                )
+                .toList(growable: false),
+          ),
       CatalogKind.group => _groups.watchAll(includeInactive: true).map(
-          (rows) => rows
-              .map(
-                (item) => CatalogEntry(
-                  id: item.id,
-                  kind: kind,
-                  name: item.name,
-                  description: item.description,
-                  isActive: item.isActive,
-                ),
-              )
-              .toList(growable: false),
-        ),
+            (rows) => rows
+                .map(
+                  (item) => CatalogEntry(
+                    id: item.id,
+                    kind: kind,
+                    name: item.name,
+                    description: item.description,
+                    isActive: item.isActive,
+                  ),
+                )
+                .toList(growable: false),
+          ),
       CatalogKind.activityType =>
         _activityTypes.watchAll(includeInactive: true).map(
-          (rows) => rows
-              .map(
-                (item) => CatalogEntry(
-                  id: item.id,
-                  kind: kind,
-                  name: item.name,
-                  description: item.description,
-                  isActive: item.isActive,
-                ),
-              )
-              .toList(growable: false),
-        ),
+              (rows) => rows
+                  .map(
+                    (item) => CatalogEntry(
+                      id: item.id,
+                      kind: kind,
+                      name: item.name,
+                      description: item.description,
+                      isActive: item.isActive,
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
     };
     return source.map(
       (rows) => List.unmodifiable(
@@ -200,9 +200,7 @@ class SqliteCatalogsStore implements CatalogsStore {
     bool includeInactive = false,
   }) =>
       List.unmodifiable(
-        _shiftCache
-            .where((item) => includeInactive || item.isActive)
-            .map(
+        _shiftCache.where((item) => includeInactive || item.isActive).map(
               (item) => TeachingShiftEntry(
                 id: item.id,
                 name: item.name,
@@ -220,9 +218,7 @@ class SqliteCatalogsStore implements CatalogsStore {
   }) =>
       _shifts.watchAll(includeInactive: true).map(
             (rows) => List.unmodifiable(
-              rows
-                  .where((item) => includeInactive || item.isActive)
-                  .map(
+              rows.where((item) => includeInactive || item.isActive).map(
                     (item) => TeachingShiftEntry(
                       id: item.id,
                       name: item.name,
@@ -236,8 +232,7 @@ class SqliteCatalogsStore implements CatalogsStore {
           );
 
   @override
-  Future<void> saveShift(TeachingShiftEntry shift) =>
-      _shifts.save(
+  Future<void> saveShift(TeachingShiftEntry shift) => _shifts.save(
         data.TeachingShift(
           id: shift.id,
           name: shift.name,

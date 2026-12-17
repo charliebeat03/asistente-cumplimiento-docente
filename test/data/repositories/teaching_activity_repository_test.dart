@@ -160,8 +160,7 @@ void main() {
     );
     final noHistory = await repository.watchHistory('declared-no').first;
     expect(noHistory.last.source.name, 'user');
-    expect(noHistory.last.occurredAt,
-        start.add(const Duration(hours: 5)));
+    expect(noHistory.last.occurredAt, start.add(const Duration(hours: 5)));
 
     await repository.create(activity('declared-late'));
     await repository.recordReportedOutcome(
