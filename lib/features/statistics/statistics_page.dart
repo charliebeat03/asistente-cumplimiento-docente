@@ -119,51 +119,58 @@ class StatisticsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              GridView.count(
-                crossAxisCount: 2,
+              GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1.55,
-                children: [
-                  _StatisticTile(
-                    title: 'Registradas',
-                    value: activities.length,
-                    icon: Icons.event_note_outlined,
-                    color: const Color(0xFF245B8F),
-                  ),
-                  _StatisticTile(
-                    title: 'En plazo',
-                    value: onTime,
-                    icon: Icons.verified_outlined,
-                    color: const Color(0xFF00A98F),
-                  ),
-                  _StatisticTile(
-                    title: 'Fuera de plazo',
-                    value: late,
-                    icon: Icons.schedule_outlined,
-                    color: const Color(0xFFDE9632),
-                  ),
-                  _StatisticTile(
-                    title: 'No ejecutadas',
-                    value: notExecuted,
-                    icon: Icons.event_busy_outlined,
-                    color: const Color(0xFFB94A55),
-                  ),
-                  _StatisticTile(
-                    title: 'Pendientes',
-                    value: pending,
-                    icon: Icons.pending_actions_outlined,
-                    color: const Color(0xFF62748A),
-                  ),
-                  _StatisticTile(
-                    title: 'Total ejecutadas',
-                    value: completed,
-                    icon: Icons.task_alt_outlined,
-                    color: const Color(0xFF1687C9),
-                  ),
-                ],
+                itemCount: 6,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  // Altura fija suficiente para etiquetas y escalado de texto.
+                  mainAxisExtent: 142,
+                ),
+                itemBuilder: (context, index) {
+                  final tiles = [
+                    _StatisticTile(
+                      title: 'Registradas',
+                      value: activities.length,
+                      icon: Icons.event_note_outlined,
+                      color: const Color(0xFF245B8F),
+                    ),
+                    _StatisticTile(
+                      title: 'En plazo',
+                      value: onTime,
+                      icon: Icons.verified_outlined,
+                      color: const Color(0xFF00A98F),
+                    ),
+                    _StatisticTile(
+                      title: 'Fuera de plazo',
+                      value: late,
+                      icon: Icons.schedule_outlined,
+                      color: const Color(0xFFDE9632),
+                    ),
+                    _StatisticTile(
+                      title: 'No ejecutadas',
+                      value: notExecuted,
+                      icon: Icons.event_busy_outlined,
+                      color: const Color(0xFFB94A55),
+                    ),
+                    _StatisticTile(
+                      title: 'Pendientes',
+                      value: pending,
+                      icon: Icons.pending_actions_outlined,
+                      color: const Color(0xFF62748A),
+                    ),
+                    _StatisticTile(
+                      title: 'Total ejecutadas',
+                      value: completed,
+                      icon: Icons.task_alt_outlined,
+                      color: const Color(0xFF1687C9),
+                    ),
+                  ];
+                  return tiles[index];
+                },
               ),
               const SizedBox(height: 12),
               Card(
@@ -216,21 +223,38 @@ class _StatisticTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+        clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Icon(icon, color: color),
-              const Spacer(),
+              Icon(icon, color: color, size: 26),
+              const SizedBox(height: 7),
               Text(
                 value.toString(),
+                maxLines: 1,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
+                      height: 1.0,
                     ),
               ),
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Text(
+                    title,
+                    softWrap: true,
+                    maxLines: 2,
+                    overflow: TextOverflow.visible,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          height: 1.15,
+                        ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
