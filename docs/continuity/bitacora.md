@@ -74,4 +74,19 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Artefacto `docentrack-android-apk` descargado: contiene `app-release.apk` de 48,421,762 bytes. El archivo fue reconocido como paquete Android y superó `unzip -t` sin errores.
 - SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
 - No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
-- PR #7 continúa como borrador por revisión de contratos e integración de módulos consumidores, no por el build del APK.
+- En ese momento, PR #7 continuaba como borrador por revisión e integración. Posteriormente se marcó listo y se integró en `main` mediante squash.
+
+
+## 2026-12-17 | Sesión 7 | Revisión e integración de persistencia (Carlos)
+**PR:** https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/7  
+**Rama:** `feat/ivan-persistence`
+
+- Revisados los 17 archivos del cambio: esquema SQLite v1, apertura en isolate, modelos, repositorios, contratos, pruebas y documentación.
+- Comparación con `main`: la rama no estaba detrás y no se detectaron conflictos de historial.
+- CI #49940102600 completó correctamente formato, `flutter analyze`, `flutter test`, generación Android, APK release y publicación del artefacto sobre el commit de código `2e420c6`.
+- Una ejecución posterior sobre el HEAD final falló únicamente al descargar dependencias Kotlin desde Maven Central por HTTP 429. Formato, análisis y pruebas sí pasaron; se reintentó el job fallido.
+- PR #7 se marcó listo para revisión y se integró mediante squash.
+- Commit de integración en `main`: `f4390e312f0989bf661e7e8646c4c119fceb4b1b`.
+- No se afirma instalación ni prueba funcional en dispositivo/emulador.
+- Pendiente: componer `AppDatabase` y repositorios en la raíz, adaptar `CatalogsStore` de Nelson, conectar Dashboard/Calendario, ejecutar el vencimiento al iniciar/reanudar y persistir la declaración explícita del resultado.
+- CI posterior al merge en `main` quedó en curso al registrar esta entrada.
