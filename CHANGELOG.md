@@ -34,3 +34,19 @@
 - Añadida compilación release APK.
 - Añadida publicación del APK como artefacto de GitHub Actions por 14 días.
 - Validación pendiente; no se declara APK generado hasta confirmar el job.
+
+
+## [Unreleased] - 2026-12-17
+### Added
+- Persistencia local SQLite mediante Drift, con esquema inicial versionado.
+- Repositorios para catálogos, turnos y actividades; historial y evidencias transaccionales.
+- Pruebas de integridad referencial y reglas temporales de confirmación.
+
+
+## 2026-12-17 | Cierre de validación del APK
+- GitHub Actions #49940102600 terminó con conclusión `success`.
+- Formato Dart, `flutter analyze`, `flutter test`, generación de plataforma Android, compilación release APK y subida del artefacto finalizaron correctamente.
+- Artefacto `docentrack-android-apk` descargado: contiene `app-release.apk` de 48,421,762 bytes. El archivo fue reconocido como paquete Android y superó `unzip -t` sin errores.
+- SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
+- No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
+- PR #7 continúa como borrador por revisión de contratos e integración de módulos consumidores, no por el build del APK.

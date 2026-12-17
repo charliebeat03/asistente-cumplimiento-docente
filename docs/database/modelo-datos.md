@@ -1,51 +1,54 @@
-# Modelo de datos inicial
+# Modelo de datos de DocenTrack
 
-## Criterios
-SQLite será la base local y Drift la capa de acceso tipada propuesta. El modelo se ajustará durante la implementación.
+## Persistencia
+SQLite local mediante Drift. La conexión se abre en un isolate de fondo con
+`NativeDatabase.createInBackground`. El esquema actual es la versión 1 y se
+gestiona en `lib/core/database/schema.dart`; el inicializador y las migraciones
+están en `lib/core/database/app_database.dart`.
 
-## Entidades
+## Entidades y tablas
 
-### Asignatura
-id, nombre, código opcional, activa.
+| Entidad | Tabla | Campos principales |
+|---|---|---|
+| Asignatura | `subjects` | id, name, code, is_active, created_at, updated_at |
+| Grupo | `student_groups` | id, name, description, is_active, created_at, updated_at |
+| Tipo de actividad | `activity_types` | id, name, description, is_active, created_at, updated_at |
+| Turno | `teaching_shifts` | id, name, start_minutes, end_minutes, weekdays_mask, is_active |
+| Actividad docente | `teaching_activities` | planned_start/end, referencias a catálogos, description, status y timestamps |
+| Evidencia | `activity_evidences` | activity_id, confirmed_at, coordenadas, precisión, ubicación, foto opcional y tipo de confirmación |
+| Evento de estado | `activity_status_events` | activity_id, estado anterior/nuevo, occurred_at, reason y source |
 
-### Grupo
-id, nombre/código, descripción opcional, activo.
+Los identificadores son cadenas estables (UUID recomendados). Las fechas se
+serializan como ISO-8601 en UTC con seis decimales fijos mediante
+`DateTimeCodec`, para que el orden y los rangos TEXT de SQLite sean
+lexicográficamente consistentes. Los turnos guardan minutos desde medianoche;
+los días usan una máscara de bits con la convención DateTime.weekday
+(lunes=1 ... domingo=7).
 
-### TipoActividad
-id, nombre (clase, consulta, práctica, evaluación u otra), descripción opcional.
+## Relaciones e integridad
+- Una asignatura, grupo, tipo de actividad y turno pueden estar asociados a
+  muchas actividades.
+- Una actividad puede tener múltiples evidencias y eventos de estado.
+- Las claves foráneas usan `ON DELETE RESTRICT`; no se borran evidencias ni
+  historial al eliminar datos referenciados.
+- Los catálogos se desactivan lógicamente (`is_active = 0`), no se eliminan.
+- Índices para fecha de actividad, estado, referencias y cronología de eventos.
 
-### Turno
-id, nombre configurable, hora_inicio, hora_fin y días aplicables. Los horarios no se codifican como universales.
+## Regla temporal inviolable
+`fecha_limite = planned_start + 3 horas`.
 
-### Afectacion
-id, fecha_inicio, fecha_fin opcional, asignatura_id, grupo_id, tipo_actividad_id, turno_id opcional, descripción, estado_actual, created_at y updated_at.
+Una confirmación exactamente en el límite todavía está en plazo, de acuerdo
+con `ConfirmationPolicy`. Solo una hora posterior se clasifica como tardía.
+Al vencer el plazo sin evidencia, `refreshExpiredUnconfirmed` cambia el estado
+a `awaitingOnTimeConfirmation` («Sin confirmar en plazo») y registra el evento
+de origen `system`. Nunca asigna automáticamente `notExecuted`.
 
-### Evidencia
-id, afectacion_id, fecha_confirmacion, latitud, longitud, precisión_metros, ubicacion_obtenida_at, foto_path opcional, observaciones y tipo_confirmacion (en plazo/tardía).
-
-### HistorialEstado
-id, afectacion_id, estado_anterior, estado_nuevo, fecha_evento, motivo opcional y origen (usuario/proceso automático).
-
-## Relaciones
-- Una asignatura, grupo, tipo de actividad y turno pueden relacionarse con muchas afectaciones.
-- Una afectación puede tener una o varias evidencias, según el diseño final.
-- Una afectación puede tener múltiples eventos de historial.
-
-## Integridad
-- Usar claves foráneas.
-- No borrar evidencias ni historial en cascada sin decisión explícita.
-- Validar fechas y relaciones requeridas.
-- Guardar fecha/hora completa.
-- La ruta de foto debe apuntar a un archivo gestionado por la app.
-- Conservar historial aunque cambie el estado actual.
-
-## Regla temporal
-fecha_limite = fecha_inicio + 3 horas.
-
-Si no hay evidencia al vencer, el estado será SIN_CONFIRMAR_EN_PLAZO. No se marca NO_EJECUTADA automáticamente. Una declaración posterior crea evento de historial y conserva la hora real.
-
-## Índices previstos
-Afectaciones por fecha_inicio y estado_actual; evidencias por afectacion_id; historial por afectacion_id y fecha_evento.
+La evidencia, la transición del estado y su evento de historial se guardan en
+una única transacción. Si falla la inserción de evidencia, también se revierte
+el cambio de estado y el evento.
 
 ## Migraciones
-Los cambios del esquema tras una versión instalada se realizarán mediante migraciones Drift/SQLite y se probarán para evitar pérdida de datos.
+La versión se mantiene mediante `PRAGMA user_version`. Cada nueva versión
+debe incorporar una migración incremental y pruebas que comprueben que los
+datos existentes sobreviven. No se debe reemplazar el esquema instalado
+mediante borrado/recreación.

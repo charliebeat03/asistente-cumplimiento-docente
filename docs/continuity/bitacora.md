@@ -43,3 +43,35 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 **Validación:** pendiente de CI. No afirmar APK hasta que el job complete y el artefacto esté disponible.
 
 **Próximo paso:** comprobar CI, revisar errores de Gradle/SDK si aparecen y definir incorporación persistente de la plataforma Android.
+
+
+## 2026-12-17 | Sesión 6 | Persistencia inicial (Iván David)
+**Rama:** `feat/ivan-persistence`  
+**PR:** https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/7 (borrador)
+
+- Sincronizada la rama con `main` mediante fast-forward; no había commits propios por encima del ancestro común.
+- Añadidas dependencias Drift, path, path_provider y uuid.
+- Implementada conexión SQLite en isolate de fondo, esquema v1 y migración inicial.
+- Añadidas tablas para catálogos, turnos, actividades, evidencias e historial, con claves foráneas e índices.
+- Añadidos modelos de dominio y repositorios locales separados.
+- La confirmación calcula su clasificación con `ConfirmationPolicy` y guarda evidencia, estado y evento de historial en una transacción.
+- Añadido proceso explícito para pasar a `awaitingOnTimeConfirmation` tras vencer tres horas sin evidencia; no marca `notExecuted`.
+- Añadidas pruebas de esquema, integridad, catálogos, límite temporal, tardanza, vencimiento y rollback.
+- Actualizados modelo de datos, contratos y guía de implementación.
+- CI del PR #7 estaba en cola al cerrar esta sesión; no se declara formato, análisis ni pruebas como aprobados.
+- Pendiente: revisión de Carlos, integración de PR #6 de Nelson y adaptador de composición; conexión de dashboard/calendario y pruebas Android reales.
+
+
+### Verificación posterior de CI
+- El callback de configuración SQLite se ejecuta en `NativeDatabase.setup`; el ejecutor Drift se abre explícitamente con `QueryExecutorUser`.
+- En la ejecución CI #49940102600 (commit de código `2e420c6`): formato, análisis estático y pruebas automatizadas pasaron; generación de plataforma Android también pasó.
+- El ensamblado del APK release estaba en curso al actualizar esta bitácora.
+
+
+## 2026-12-17 | Cierre de validación del APK
+- GitHub Actions #49940102600 terminó con conclusión `success`.
+- Formato Dart, `flutter analyze`, `flutter test`, generación de plataforma Android, compilación release APK y subida del artefacto finalizaron correctamente.
+- Artefacto `docentrack-android-apk` descargado: contiene `app-release.apk` de 48,421,762 bytes. El archivo fue reconocido como paquete Android y superó `unzip -t` sin errores.
+- SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
+- No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
+- PR #7 continúa como borrador por revisión de contratos e integración de módulos consumidores, no por el build del APK.
