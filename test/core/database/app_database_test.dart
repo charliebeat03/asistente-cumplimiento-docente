@@ -38,8 +38,8 @@ void main() {
     final database = await AppDatabase.inMemory();
     addTearDown(database.close);
 
-    expect(
-      () => database.connection.runInsert(
+    await expectLater(
+      database.connection.runInsert(
         'INSERT INTO teaching_activities(id,planned_start,subject_id,group_id,'
         'activity_type_id,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)',
         [
