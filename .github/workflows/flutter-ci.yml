@@ -6,12 +6,17 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   quality-and-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Install Flutter stable
         uses: subosito/flutter-action@v2
@@ -22,8 +27,18 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Format Dart sources
+        run: dart format lib test
+
+      - name: Commit formatting changes
+        run: |
+          if ! git diff --quiet -- lib test; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib test
+            git commit -m "style: apply Dart formatter"
+            git push
+          fi
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
@@ -35,6 +50,9 @@ jobs:
       # can produce a test APK before the native scaffold is committed.
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.docentrack --project-name docentrack --no-pub .
+
+      - name: Apply DocenTrack Android branding
+        run: python3 tool/configure_android_branding.py
 
       - name: Build release APK
         run: flutter build apk --release

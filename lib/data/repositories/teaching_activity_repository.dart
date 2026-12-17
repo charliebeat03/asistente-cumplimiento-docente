@@ -385,5 +385,8 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
     );
   }
 
+  /// Notifica a las vistas cuando un servicio externo modifica SQLite.
+  void notifyExternalChanges() => _changes.add(null);
+
   Future<void> dispose() => _changes.close();
 }

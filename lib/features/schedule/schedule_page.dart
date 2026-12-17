@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../../app/docentrack_mark.dart';
 import '../../core/domain/activity_status.dart';
 import '../../data/models/activity_models.dart';
 import '../../data/repositories/teaching_activity_repository.dart';
-import '../catalogs/data/catalogs_store.dart';
+import '../activity/activity_evidence_page.dart';
 import '../activity/activity_form_page.dart';
+import '../catalogs/data/catalogs_store.dart';
+import '../notifications/local_notification_service.dart';
 
 /// Calendario conectado al repositorio SQLite. Los cambios de resultado se
 /// registran explícitamente y quedan auditados en el historial.
 class SchedulePage extends StatefulWidget {
-  const SchedulePage({super.key, required this.repository, this.catalogs});
+  const SchedulePage(
+      {super.key,
+      required this.repository,
+      this.catalogs,
+      required this.notifications});
 
   final TeachingActivityRepository repository;
   final CatalogsStore? catalogs;
+  final LocalNotificationService notifications;
 
   @override
   State<SchedulePage> createState() => _SchedulePageState();
@@ -35,7 +43,7 @@ class _SchedulePageState extends State<SchedulePage> {
     final from = DateTime(_month.year, _month.month);
     final to = DateTime(_month.year, _month.month + 1);
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendario docente')),
+      appBar: docenTrackAppBar('Calendario docente'),
       floatingActionButton: widget.catalogs == null
           ? null
           : FloatingActionButton.extended(
@@ -44,6 +52,7 @@ class _SchedulePageState extends State<SchedulePage> {
                   builder: (_) => ActivityFormPage(
                     repository: widget.repository,
                     catalogs: widget.catalogs!,
+                    notifications: widget.notifications,
                   ),
                 ),
               ),
@@ -55,20 +64,17 @@ class _SchedulePageState extends State<SchedulePage> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(
-              child: Text('No se pudo cargar el calendario.'),
-            );
+                child: Text('No se pudo cargar el calendario.'));
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           final all = snapshot.data!;
           final selected = all
-              .where(
-                (activity) =>
-                    activity.plannedStart.year == _selected.year &&
-                    activity.plannedStart.month == _selected.month &&
-                    activity.plannedStart.day == _selected.day,
-              )
+              .where((activity) =>
+                  activity.plannedStart.year == _selected.year &&
+                  activity.plannedStart.month == _selected.month &&
+                  activity.plannedStart.day == _selected.day)
               .toList();
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -116,13 +122,11 @@ class _SchedulePageState extends State<SchedulePage> {
                         month: _month,
                         selected: _selected,
                         activityDays: all
-                            .map(
-                              (activity) => DateTime(
-                                activity.plannedStart.year,
-                                activity.plannedStart.month,
-                                activity.plannedStart.day,
-                              ),
-                            )
+                            .map((activity) => DateTime(
+                                  activity.plannedStart.year,
+                                  activity.plannedStart.month,
+                                  activity.plannedStart.day,
+                                ))
                             .toSet(),
                         onSelect: (day) => setState(() => _selected = day),
                       ),
@@ -140,9 +144,8 @@ class _SchedulePageState extends State<SchedulePage> {
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Text(
-                      'No hay actividades registradas para este día.',
-                    ),
+                    child:
+                        Text('No hay actividades registradas para este día.'),
                   ),
                 )
               else
@@ -150,6 +153,10 @@ class _SchedulePageState extends State<SchedulePage> {
                   _ActivityCard(
                     activity: activity,
                     onReport: () => _reportOutcome(activity),
+                    onEdit: widget.catalogs == null
+                        ? null
+                        : () => _editActivity(activity),
+                    onCancel: () => _cancelActivity(activity),
                   ),
             ],
           );
@@ -158,14 +165,76 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
+  Future<void> _editActivity(TeachingActivity activity) async {
+    final catalogs = widget.catalogs;
+    if (catalogs == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ActivityFormPage(
+          repository: widget.repository,
+          catalogs: catalogs,
+          notifications: widget.notifications,
+          initialActivity: activity,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _cancelActivity(TeachingActivity activity) async {
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancelar actividad'),
+        content: TextField(
+          controller: reasonController,
+          maxLength: 240,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            labelText: 'Motivo (opcional)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, reasonController.text.trim()),
+            child: const Text('Confirmar cancelación'),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || !mounted) return;
+    try {
+      await widget.repository.cancel(
+        activity.id,
+        reason: reason.isEmpty ? 'Cancelada por el profesor.' : reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Actividad cancelada y registrada en el historial.')),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo cancelar: $error')),
+      );
+    }
+  }
+
   Future<void> _reportOutcome(TeachingActivity activity) async {
     final executed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Declarar resultado'),
         content: const Text(
-          '¿La actividad docente se ejecutó? La declaración quedará '
-          'registrada con la fecha y hora actuales.',
+          '¿La actividad docente se ejecutó? Si se ejecutó, se solicitará la ubicación GPS y podrás adjuntar una fotografía opcional.',
         ),
         actions: [
           TextButton(
@@ -184,23 +253,32 @@ class _SchedulePageState extends State<SchedulePage> {
       ),
     );
     if (executed == null || !mounted) return;
+    if (executed) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ActivityEvidencePage(
+            activity: activity,
+            repository: widget.repository,
+            notifications: widget.notifications,
+          ),
+        ),
+      );
+      return;
+    }
     try {
       await widget.repository.recordReportedOutcome(
         activity.id,
-        wasExecuted: executed,
+        wasExecuted: false,
       );
+      await widget.notifications.cancelActivity(activity.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Declaración guardada en el historial.'),
-        ),
+        const SnackBar(content: Text('Declaración guardada en el historial.')),
       );
     } on Exception catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('No se pudo guardar: ' + error.toString()),
-        ),
+        SnackBar(content: Text('No se pudo guardar: ' + error.toString())),
       );
     }
   }
@@ -244,10 +322,14 @@ class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     required this.activity,
     required this.onReport,
+    required this.onEdit,
+    required this.onCancel,
   });
 
   final TeachingActivity activity;
   final VoidCallback onReport;
+  final VoidCallback? onEdit;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -270,10 +352,40 @@ class _ActivityCard extends StatelessWidget {
         ),
         trailing: terminal
             ? const Icon(Icons.verified_outlined)
-            : IconButton(
-                tooltip: 'Declarar resultado',
-                onPressed: onReport,
-                icon: const Icon(Icons.fact_check_outlined),
+            : PopupMenuButton<String>(
+                tooltip: 'Acciones de la actividad',
+                onSelected: (value) {
+                  if (value == 'edit') onEdit?.call();
+                  if (value == 'report') onReport();
+                  if (value == 'cancel') onCancel();
+                },
+                itemBuilder: (context) => [
+                  if (onEdit != null)
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Editar'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  const PopupMenuItem(
+                    value: 'report',
+                    child: ListTile(
+                      leading: Icon(Icons.fact_check_outlined),
+                      title: Text('Declarar resultado'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'cancel',
+                    child: ListTile(
+                      leading: Icon(Icons.cancel_outlined),
+                      title: Text('Cancelar actividad'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
               ),
       ),
     );
@@ -310,9 +422,7 @@ class _CalendarGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final number = index - offset + 1;
-        if (number < 1 || number > count) {
-          return const SizedBox.shrink();
-        }
+        if (number < 1 || number > count) return const SizedBox.shrink();
         final date = DateTime(month.year, month.month, number);
         final active = date.year == selected.year &&
             date.month == selected.month &&

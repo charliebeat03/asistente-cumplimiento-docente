@@ -107,3 +107,15 @@
 - CI de `main` #49973422321, sobre `20c9685c8bdedd3c1ad4b36adfbce24d211b3299`, terminó `success`.
 - La verificación de archivo no sustituye la instalación y prueba funcional en Android real/emulador.
 - Pendiente de implementación: formulario de alta/edición de actividades, pantalla funcional de historial y captura de evidencia GPS/foto. Pendiente de validación: instalación, persistencia tras reinicio, permisos y compatibilidad mínima.
+
+
+## Estado actualizado — 2026-12-17 (posterior a PR #9 y durante PR #10)
+- PR #9 quedó integrado en main mediante squash: `3665c33cf1a056783c7c494c8a3102cdd2493a3d`.
+- PR #9 añadió formulario de creación conectado a catálogos/SQLite y pantalla funcional de Historial.
+- Workflow #50078073869 terminó `success`: formato, análisis, pruebas, generación Android, compilación release y subida del APK.
+- APK de PR #9: 57,845,382 bytes; ZIP del artefacto íntegro; SHA-256 APK `076b283eaf34eac6770e9536b26a76cc38dfa5fa2405f72a21ef469df836e783`.
+- PR #10 está abierto en `feat/activity-edit-evidence`: formulario de edición, captura GPS al confirmar ejecución y foto opcional persistida dentro del directorio privado de la app.
+- En PR #10, la ubicación es obligatoria para una confirmación de ejecución porque el esquema de evidencia requiere latitud/longitud; la foto es opcional. La declaración explícita de no ejecución no requiere GPS.
+- Pendiente de CI y revisión de PR #10; permisos y comportamiento de GPS/cámara deben validarse en Android real/emulador.
+- La carpeta `android/` se genera temporalmente en CI. La instalación y prueba de persistencia tras cerrar/reabrir todavía no se han realizado.
+- La compatibilidad mínima Android 8.0/API 26 sigue pendiente de verificación práctica.

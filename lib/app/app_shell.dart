@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_destination.dart';
 
-/// Contenedor común para las pantallas de los módulos.
-///
-/// Las páginas se inyectan desde la raíz para que la navegación no dependa
-/// directamente de las implementaciones de cada integrante.
+/// Navegación principal persistente con destinos Material 3.
 class AppShell extends StatefulWidget {
   const AppShell({
     required this.pages,
@@ -30,26 +27,20 @@ class _AppShellState extends State<AppShell> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final destination = AppDestination.values[_selectedIndex];
-
-    return Scaffold(
-      appBar: AppBar(title: Text('DocenTrack · ${destination.label}')),
-      body: IndexedStack(index: _selectedIndex, children: widget.pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: [
-          for (final item in AppDestination.values)
-            NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon),
-              label: item.label,
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+        body: IndexedStack(index: _selectedIndex, children: widget.pages),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
+          destinations: [
+            for (final item in AppDestination.values)
+              NavigationDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: item.label,
+              ),
+          ],
+        ),
+      );
 }

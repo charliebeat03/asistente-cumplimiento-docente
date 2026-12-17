@@ -1,6 +1,7 @@
 import 'package:docentrack/core/database/app_database.dart';
 import 'package:docentrack/data/repositories/teaching_activity_repository.dart';
 import 'package:docentrack/features/dashboard/dashboard_page.dart';
+import 'package:docentrack/features/notifications/local_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +11,8 @@ void main() {
     final database = await AppDatabase.inMemory();
     final repository = LocalTeachingActivityRepository(database);
     await tester.pumpWidget(MaterialApp(
-      home: DashboardPage(repository: repository),
+      home: DashboardPage(
+          repository: repository, notifications: LocalNotificationService()),
     ));
     await tester.pumpAndSettle();
 
