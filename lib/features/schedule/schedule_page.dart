@@ -181,50 +181,36 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   Future<void> _cancelActivity(TeachingActivity activity) async {
-    final reasonController = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancelar actividad'),
-        content: TextField(
-          controller: reasonController,
-          maxLength: 240,
-          maxLines: 2,
-          decoration: const InputDecoration(
-            labelText: 'Motivo (opcional)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Volver'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, reasonController.text.trim()),
-            child: const Text('Confirmar cancelación'),
-          ),
-        ],
-      ),
+      builder: (_) => const _CancelReasonDialog(),
     );
-    reasonController.dispose();
     if (reason == null || !mounted) return;
     try {
       await widget.repository.cancel(
         activity.id,
         reason: reason.isEmpty ? 'Cancelada por el profesor.' : reason,
       );
+      await _cancelReminder(activity.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('Actividad cancelada y registrada en el historial.')),
       );
-    } on Exception catch (error) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No se pudo cancelar: $error')),
       );
+    }
+  }
+
+  /// La escritura en SQLite ya quedó registrada; el aviso local es secundario.
+  Future<void> _cancelReminder(String activityId) async {
+    try {
+      await widget.notifications.cancelActivity(activityId);
+    } catch (error) {
+      debugPrint('No se pudo cancelar el recordatorio: $error');
     }
   }
 
@@ -270,12 +256,12 @@ class _SchedulePageState extends State<SchedulePage> {
         activity.id,
         wasExecuted: false,
       );
-      await widget.notifications.cancelActivity(activity.id);
+      await _cancelReminder(activity.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Declaración guardada en el historial.')),
       );
-    } on Exception catch (error) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No se pudo guardar: ' + error.toString())),
@@ -390,6 +376,53 @@ class _ActivityCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Diálogo con su propio ciclo de vida para el motivo de cancelación.
+///
+/// El controlador se libera cuando el diálogo termina de desmontarse y no en
+/// cuanto `showDialog` devuelve el valor, para no usarlo durante la animación
+/// de salida.
+class _CancelReasonDialog extends StatefulWidget {
+  const _CancelReasonDialog();
+
+  @override
+  State<_CancelReasonDialog> createState() => _CancelReasonDialogState();
+}
+
+class _CancelReasonDialogState extends State<_CancelReasonDialog> {
+  final _reasonController = TextEditingController();
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Cancelar actividad'),
+        content: TextField(
+          controller: _reasonController,
+          maxLength: 240,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            labelText: 'Motivo (opcional)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, _reasonController.text.trim()),
+            child: const Text('Confirmar cancelación'),
+          ),
+        ],
+      );
 }
 
 class _CalendarGrid extends StatelessWidget {
