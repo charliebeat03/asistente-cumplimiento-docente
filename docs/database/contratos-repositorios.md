@@ -42,6 +42,13 @@ En `lib/data/repositories/teaching_activity_repository.dart`:
 - `AppDatabase.inMemory()` permite pruebas aisladas.
 - `recordConfirmation` calcula la clasificación con
   `ConfirmationPolicy`; no confía en la clasificación suministrada por la UI.
+- `recordConfirmation` lanza `StateError` si la actividad no existe, ya tiene
+  una evidencia registrada o está cancelada o en estado definitivo
+  (`completedOnTime`, `completedLate`, `notExecuted`). No duplica evidencias ni
+  sobrescribe resultados definitivos.
+- `DataTransferService.importJson` combina sin sobrescribir (`INSERT OR IGNORE`)
+  y devuelve solo el número de filas realmente insertadas; si una evidencia con
+  foto se ignora por duplicado, se borra la foto restaurada.
 - La evidencia, el estado final y el evento de historial se escriben
   atómicamente.
 - `refreshExpiredUnconfirmed` registra transiciones automáticas a

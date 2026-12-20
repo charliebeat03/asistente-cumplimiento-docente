@@ -50,3 +50,12 @@
 - SHA-256 del APK: `e7cfcf68ff60492430b7bff74c718910be9ab336a4d14b99dd18eb8b71de3431`.
 - No se ha realizado instalación ni prueba funcional en dispositivo/emulador.
 - PR #7 continúa como borrador por revisión de contratos e integración de módulos consumidores, no por el build del APK.
+
+
+## 2026-12-20 | Auditoría estática y correcciones (PR #11)
+- `recordConfirmation` rechaza confirmaciones duplicadas o sobre actividades canceladas/definitivas.
+- Editar una actividad conserva `plannedEnd`; fallos de notificaciones o de cancelación del recordatorio ya no convierten en fallido un guardado persistido.
+- El diálogo de cancelación del calendario gestiona su controlador durante toda la animación; cancelar o declarar «no ejecutada» cancela el recordatorio local.
+- `importJson` cuenta solo filas insertadas realmente y elimina fotos restauradas de filas ignoradas.
+- 8 pruebas nuevas; CI #162 en verde: formato, análisis, 72 pruebas aprobadas, APK release y artefacto.
+- PR #11 abierto sin integrar; pendiente revisión de los dueños de los módulos de interfaz y prueba en dispositivo Android.

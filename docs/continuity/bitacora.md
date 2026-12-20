@@ -161,3 +161,21 @@ Registro cronológico de sesiones. No reemplazar entradas anteriores.
 - Solución aplicada en `main`: altura explícita de 142 dp, distribución vertical natural, etiquetas multilínea y eliminación del `Spacer`.
 - Commit: `12315236aa8bf118b85c8470760b3351f82f2da7`.
 - Próximo paso: validar análisis, pruebas y compilación release en GitHub Actions; entregar el APK de esta compilación y solicitar prueba en el teléfono.
+
+
+## 2026-12-20 | Sesión 13 | Auditoría estática y correcciones (Iván)
+**PR:** https://github.com/charliebeat03/asistente-cumplimiento-docente/pull/11  
+**Rama:** `fix/ivan-auditoria-pr7` (base `main` @ `2d35bc9`)
+
+- Objetivo: auditar `main` (incluye lo integrado en PR #7) y corregir defectos con pruebas asociadas.
+- Cambios en propiedad de Iván (`lib/data/**`): `recordConfirmation` rechaza con `StateError` confirmar una actividad que ya tiene evidencia o que está cancelada o en estado definitivo (`completedOnTime`, `completedLate`, `notExecuted`).
+- Cambios en módulos de coordinación de Carlos y del calendario de Jorge (requieren revisión/aprobación de sus dueños antes de integrar):
+  - `activity_form_page.dart`: al editar se conserva `plannedEnd`; un fallo de notificaciones ya no presenta como fallido un guardado ya persistido; los errores se capturan como `Object` (incluye `StateError`).
+  - `activity_evidence_page.dart`: la foto copiada se elimina si la confirmación falla; un fallo al cancelar el recordatorio no oculta el éxito.
+  - `schedule_page.dart`: el diálogo de motivo de cancelación es un `StatefulWidget` dueño de su `TextEditingController`; cancelar o declarar «no ejecutada» también cancela recordatorios locales.
+  - `data_transfer_service.dart`: `importJson` cuenta solo filas realmente insertadas (`runUpdate` → `changes()`; `runInsert` devolvía `last_insert_rowid`) y borra la foto restaurada si la fila se ignora.
+- Pruebas nuevas (8): confirmación duplicada, de cancelada y de declarada no ejecutada rechazadas; límite exacto de 3 h no vence; actividad ya confirmada no vence; edición conserva `plannedEnd`; cancelación desde calendario con motivo auditado; importación duplicada devuelve 0.
+- CI #161 falló en `Run tests` (70 aprobadas, 2 fallidas, ambas pruebas nuevas: `importJson` usaba `runInsert` y una prueba de widget tocaba un botón fuera de pantalla). Correcciones en commits `df268f9` y `0952496`.
+- CI #162 terminó `success` sobre `0952496`: formato (48 archivos, 0 cambios), `flutter analyze --no-fatal-infos` (66 avisos informativos, sin errores), `flutter test` (72 pruebas aprobadas, 0 fallidas), generación Android, APK release y artefacto.
+- Limitación: no se ejecutó Flutter localmente (sin SDK en el entorno); la validación es la de GitHub Actions. No se instaló ni probó el APK en dispositivo/emulador.
+- PR #11 abierto contra `main`, `mergeable=true`, sin integrar. Pendiente: revisión de Carlos y Jorge para los archivos fuera de la propiedad de Iván; después, integrar y validar en Android real.

@@ -3,7 +3,7 @@
 > Documento de continuidad. Distinguir trabajo realizado de trabajo planificado.
 
 ## Última actualización
-2026-12-17
+2026-12-20
 
 ## Identidad y decisiones
 - Aplicación: DocenTrack.
@@ -139,3 +139,15 @@
 - La cuadrícula usa una altura mínima explícita por tarjeta y el contenido ya no depende de `Spacer` para posicionar el texto.
 - Las etiquetas pueden ocupar hasta dos líneas y se respeta el escalado de texto, evitando que «Registradas», «En plazo», «Fuera de plazo», «No ejecutadas», «Pendientes» y «Total ejecutadas» queden fuera de los límites.
 - Cambio en `lib/features/statistics/statistics_page.dart`; pendiente validar el APK corregido en dispositivo Android real.
+
+
+## Auditoría estática y correcciones — PR #11 (2026-12-20)
+- Rama `fix/ivan-auditoria-pr7` (base `2d35bc9`), PR #11 abierto contra `main`; no integrado todavía. `mergeable=true`.
+- Persistencia (propiedad de Iván): `recordConfirmation` rechaza con `StateError` actividades con evidencia previa, canceladas o con estado definitivo, sin duplicar evidencias ni sobrescribir cierres.
+- Formulario de actividad y evidencia: editar conserva `plannedEnd`; los fallos de notificaciones posteriores a la escritura ya no reportan el guardado como fallido; los errores `StateError` se capturan; se limpia la foto copiada si la confirmación falla.
+- Calendario (propiedad de Jorge): el diálogo de motivo de cancelación es `StatefulWidget` dueño de su controlador; cancelar o declarar «no ejecutada» cancela los recordatorios locales pendientes.
+- Copias JSON: `importJson` cuenta solo filas insertadas de verdad (`runUpdate`/`changes()`), no las ignoradas por duplicado, y elimina la foto restaurada de una fila ignorada.
+- Validación: CI #161 falló en pruebas por dos pruebas nuevas (corregidas en `df268f9` y `0952496`). CI #162 terminó `success` sobre `0952496`: formato (48 archivos, 0 cambios), `flutter analyze --no-fatal-infos` (66 avisos informativos, 0 errores), `flutter test` (72 pruebas aprobadas), generación Android, APK release y artefacto.
+- Limitación: sin SDK de Flutter local; la verificación es exclusivamente la de GitHub Actions. No se instaló ni probó el APK en dispositivo/emulador.
+- Revisión pendiente: los cambios en `lib/features/activity/**`, `lib/features/data_transfer/**` (coordinación de Carlos) y `lib/features/schedule/**` (Jorge) están en la rama de Iván y requieren aprobación de sus dueños antes de integrar.
+- Próximo paso: revisión de dueños y fusión de PR #11; después, descargar el APK release y validar en Android real/emulador.
