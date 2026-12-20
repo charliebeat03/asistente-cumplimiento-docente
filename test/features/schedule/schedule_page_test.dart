@@ -139,6 +139,8 @@ void main() {
       200,
       scrollable: listScrollable,
     );
+    await tester.ensureVisible(find.byTooltip('Acciones de la actividad'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Acciones de la actividad'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar actividad'));
