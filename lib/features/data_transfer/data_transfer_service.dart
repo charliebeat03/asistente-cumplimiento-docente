@@ -240,7 +240,10 @@ class DataTransferService {
           }
           final placeholders = List.filled(columns.length, '?').join(',');
           final names = columns.join(',');
-          final inserted = await database.connection.runInsert(
+          // `runInsert` devuelve el último rowid, no las filas afectadas; para
+          // saber si `INSERT OR IGNORE` insertó de verdad se usa `runUpdate`,
+          // que devuelve `changes()` (0 cuando la fila ya existía).
+          final inserted = await database.connection.runUpdate(
             'INSERT OR IGNORE INTO ${entry.key} ($names) VALUES ($placeholders)',
             [for (final column in columns) row[column]],
           );
