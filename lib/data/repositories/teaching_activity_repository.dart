@@ -181,6 +181,21 @@ class LocalTeachingActivityRepository implements TeachingActivityRepository {
       if (existing == null) {
         throw StateError('No existe la actividad ${activity.id}.');
       }
+      final alreadyConfirmed = await _database.connection.runSelect(
+        'SELECT 1 FROM activity_evidences WHERE activity_id=? LIMIT 1',
+        [activity.id],
+      );
+      if (alreadyConfirmed.isNotEmpty) {
+        throw StateError('La actividad ya tiene una evidencia registrada.');
+      }
+      if (existing.status == ActivityStatus.cancelled ||
+          existing.status == ActivityStatus.completedOnTime ||
+          existing.status == ActivityStatus.completedLate ||
+          existing.status == ActivityStatus.notExecuted) {
+        throw StateError(
+          'La actividad ya tiene un resultado definitivo o está cancelada.',
+        );
+      }
       final classified = ConfirmationPolicy.classifyConfirmation(
         plannedStart: existing.plannedStart,
         confirmedAt: evidence.confirmedAt,
