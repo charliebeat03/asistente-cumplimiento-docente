@@ -252,6 +252,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     var activity = TeachingActivity(
       id: previous?.id ?? '',
       plannedStart: start,
+      plannedEnd: previous?.plannedEnd,
       subjectId: _subjectId!,
       groupId: _groupId!,
       activityTypeId: _typeId!,
@@ -281,18 +282,31 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       } else {
         await widget.repository.update(activity);
       }
-      await widget.notifications.scheduleActivityReminder(
-        activity,
-        requestPermission: previous == null,
-      );
+      await _scheduleReminder(activity, requestPermission: previous == null);
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on Exception catch (error) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No se pudo guardar: ' + error.toString())),
       );
+    }
+  }
+
+  /// El guardado en SQLite ya se completó; un fallo del aviso local no debe
+  /// presentar la operación como fallida ni provocar un alta duplicada.
+  Future<void> _scheduleReminder(
+    TeachingActivity activity, {
+    required bool requestPermission,
+  }) async {
+    try {
+      await widget.notifications.scheduleActivityReminder(
+        activity,
+        requestPermission: requestPermission,
+      );
+    } catch (error) {
+      debugPrint('No se pudo programar el recordatorio: $error');
     }
   }
 

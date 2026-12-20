@@ -123,9 +123,10 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
     final position = _position;
     if (position == null || _saving) return;
     setState(() => _saving = true);
+    String? photoPath;
     try {
       final now = DateTime.now();
-      final photoPath = await _persistPhoto();
+      photoPath = await _persistPhoto();
       final evidence = ActivityEvidence(
         id: '',
         activityId: widget.activity.id,
@@ -139,15 +140,35 @@ class _ActivityEvidencePageState extends State<ActivityEvidencePage> {
         confirmationType: ConfirmationType.onTime,
       );
       await widget.repository.recordConfirmation(widget.activity, evidence);
-      await widget.notifications.cancelActivity(widget.activity.id);
+      await _cancelReminder(widget.activity.id);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
+      await _deleteQuietly(photoPath);
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No se pudo guardar la evidencia: $error')),
       );
+    }
+  }
+
+  /// La confirmación ya quedó persistida; el aviso local es secundario.
+  Future<void> _cancelReminder(String activityId) async {
+    try {
+      await widget.notifications.cancelActivity(activityId);
+    } catch (error) {
+      debugPrint('No se pudo cancelar el recordatorio: $error');
+    }
+  }
+
+  Future<void> _deleteQuietly(String? path) async {
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      return;
     }
   }
 
