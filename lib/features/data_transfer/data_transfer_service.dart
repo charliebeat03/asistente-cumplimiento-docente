@@ -144,6 +144,7 @@ class DataTransferService {
             throw FormatException('Hay un registro inválido en ${entry.key}.');
           }
           final row = Map<String, dynamic>.from(raw);
+          String? restoredPhotoPath;
           if (entry.key == 'activity_evidences' &&
               row['photoBase64'] is String) {
             final bytes = base64Decode(row.remove('photoBase64') as String);
@@ -164,6 +165,7 @@ class DataTransferService {
             );
             await File(photoPath).writeAsBytes(bytes, flush: true);
             row['photo_path'] = photoPath;
+            restoredPhotoPath = photoPath;
           }
           final columns = row.keys.toList(growable: false);
           if (columns.isEmpty ||
@@ -238,14 +240,30 @@ class DataTransferService {
           }
           final placeholders = List.filled(columns.length, '?').join(',');
           final names = columns.join(',');
-          await database.connection.runInsert(
+          final inserted = await database.connection.runInsert(
             'INSERT OR IGNORE INTO ${entry.key} ($names) VALUES ($placeholders)',
             [for (final column in columns) row[column]],
           );
+          if (inserted == 0) {
+            // El registro ya existía: no se cuenta como importado y no se
+            // deja una fotografía restaurada huérfana en el almacenamiento.
+            await _deleteQuietly(restoredPhotoPath);
+            continue;
+          }
           importedRows++;
         }
       }
     });
     return importedRows;
+  }
+
+  Future<void> _deleteQuietly(String? path) async {
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      return;
+    }
   }
 }

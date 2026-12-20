@@ -52,6 +52,33 @@ void main() {
       );
     });
 
+    test('does not count rows already present as imported', () async {
+      await source.connection.runInsert(
+        'INSERT INTO subjects(id,name,code,is_active,created_at,updated_at) '
+        'VALUES(?,?,?,?,?,?)',
+        [
+          'subject-dup',
+          'Química',
+          'QUI',
+          1,
+          '2026-12-17T10:00:00.000000Z',
+          '2026-12-17T10:00:00.000000Z',
+        ],
+      );
+      final backup = await DataTransferService(source).exportJson();
+      final destination = await AppDatabase.inMemory();
+      addTearDown(destination.close);
+      final service = DataTransferService(destination);
+
+      expect(await service.importJson(backup), 1);
+      expect(await service.importJson(backup), 0);
+      final rows = await destination.connection.runSelect(
+        'SELECT id FROM subjects WHERE id=?',
+        ['subject-dup'],
+      );
+      expect(rows, hasLength(1));
+    });
+
     test('rejects columns outside the schema allowlist', () async {
       const invalid = '''
       {
