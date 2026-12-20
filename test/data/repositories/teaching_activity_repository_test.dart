@@ -192,4 +192,103 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('rejects confirming an activity that already has evidence', () async {
+    await repository.create(activity('duplicate'));
+    await repository.recordConfirmation(
+      activity('duplicate'),
+      evidence('duplicate', start.add(const Duration(hours: 1))),
+    );
+
+    await expectLater(
+      repository.recordConfirmation(
+        activity('duplicate'),
+        evidence('duplicate', start.add(const Duration(hours: 2))),
+      ),
+      throwsStateError,
+    );
+
+    expect(
+      (await repository.getById('duplicate'))?.status,
+      ActivityStatus.completedOnTime,
+    );
+    expect(await repository.getEvidence('duplicate'), hasLength(1));
+  });
+
+  test('rejects confirming a cancelled activity', () async {
+    await repository.create(activity('cancelled'));
+    await repository.cancel('cancelled', reason: 'Suspendida');
+
+    await expectLater(
+      repository.recordConfirmation(
+        activity('cancelled'),
+        evidence('cancelled', start.add(const Duration(hours: 1))),
+      ),
+      throwsStateError,
+    );
+
+    expect(
+      (await repository.getById('cancelled'))?.status,
+      ActivityStatus.cancelled,
+    );
+    expect(await repository.getEvidence('cancelled'), isEmpty);
+  });
+
+  test('rejects confirming an activity declared as not executed', () async {
+    await repository.create(activity('declared-not-executed'));
+    await repository.recordReportedOutcome(
+      'declared-not-executed',
+      wasExecuted: false,
+      reportedAt: start.add(const Duration(hours: 4)),
+    );
+
+    await expectLater(
+      repository.recordConfirmation(
+        activity('declared-not-executed'),
+        evidence(
+          'declared-not-executed',
+          start.add(const Duration(hours: 5)),
+        ),
+      ),
+      throwsStateError,
+    );
+
+    expect(
+      (await repository.getById('declared-not-executed'))?.status,
+      ActivityStatus.notExecuted,
+    );
+    expect(await repository.getEvidence('declared-not-executed'), isEmpty);
+  });
+
+  test('does not expire an activity exactly at the deadline', () async {
+    await repository.create(activity('boundary'));
+
+    final changed = await repository.refreshExpiredUnconfirmed(
+      now: start.add(const Duration(hours: 3)),
+    );
+
+    expect(changed, 0);
+    expect(
+      (await repository.getById('boundary'))?.status,
+      ActivityStatus.inProgress,
+    );
+  });
+
+  test('does not expire an activity that was already confirmed', () async {
+    await repository.create(activity('confirmed'));
+    await repository.recordConfirmation(
+      activity('confirmed'),
+      evidence('confirmed', start.add(const Duration(hours: 1))),
+    );
+
+    final changed = await repository.refreshExpiredUnconfirmed(
+      now: start.add(const Duration(hours: 6)),
+    );
+
+    expect(changed, 0);
+    expect(
+      (await repository.getById('confirmed'))?.status,
+      ActivityStatus.completedOnTime,
+    );
+  });
 }

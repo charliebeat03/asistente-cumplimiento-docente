@@ -30,7 +30,9 @@ escrituras realizadas por esa instancia.
 Crear una actividad con referencias a catálogos existentes. Para confirmar,
 invocar `recordConfirmation` con fecha/hora real, coordenadas, precisión y
 ruta local opcional de foto. El repositorio clasifica la confirmación y guarda
-evidencia + estado + evento de historial en una transacción.
+evidencia + estado + evento de historial en una transacción. Una actividad ya
+confirmada, cancelada o con resultado definitivo no admite una nueva
+confirmación (`StateError`).
 
 El historial se consulta con `watchHistory(activityId)` y las evidencias
 con `getEvidence(activityId)`.
